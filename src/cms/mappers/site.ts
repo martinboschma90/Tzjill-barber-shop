@@ -229,7 +229,7 @@ function asFaqCategories(
       const row = item as Record<string, unknown>
       return {
         id: asString(row.id, `faq-cat-${index + 1}`),
-        title: asString(row.title, `Category ${index + 1}`),
+        title: hideBookingVendor(asString(row.title, `Category ${index + 1}`)),
         visible: asBoolean(row.visible, true),
         items: asFaqItems(row.items),
       }
