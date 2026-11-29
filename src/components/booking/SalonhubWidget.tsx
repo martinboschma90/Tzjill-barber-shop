@@ -82,7 +82,7 @@ export function SalonhubWidget({ open, onOpenChange }: SalonhubWidgetProps) {
         role="dialog"
         aria-modal={open}
         aria-labelledby={titleId}
-        className="relative z-[1] flex min-h-[100dvh] max-h-[100dvh] w-full min-w-0 max-w-full flex-col overflow-hidden bg-[#1c1b19] pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)] sm:min-h-0 sm:h-[min(92dvh,880px)] sm:max-h-[min(92dvh,880px)] sm:max-w-[720px] sm:radius-media sm:border sm:border-white/10"
+        className="relative z-[1] flex min-h-[100dvh] max-h-[100dvh] w-full min-w-0 max-w-full flex-col overflow-hidden bg-[#1c1b19] pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)] sm:min-h-0 sm:h-[min(86dvh,740px)] sm:max-h-[min(86dvh,740px)] sm:max-w-[600px] sm:radius-media sm:border sm:border-white/10"
       >
         <h2 id={titleId} className="sr-only">
           Afspraak maken

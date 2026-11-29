@@ -314,6 +314,28 @@
     line-height: 1.55;
   }
 
+  /* Appointment overlay: keep the Tzjill shell, drop the type a step. */
+  .booking-compact .type-headline {
+    font-size: clamp(1.35rem, 4.6vw, 1.7rem);
+  }
+
+  .booking-compact .type-lead {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  .booking-compact .type-label {
+    font-size: 0.625rem;
+  }
+
+  .booking-compact .type-ui {
+    font-size: 0.6875rem;
+  }
+
+  .booking-compact .type-body {
+    font-size: 0.8125rem;
+  }
+
   @media (min-width: 64rem) {
     .type-ui {
       font-size: 0.875rem;
@@ -325,6 +347,18 @@
 
     .type-body {
       font-size: 1.0625rem;
+    }
+
+    .booking-compact .type-ui {
+      font-size: 0.6875rem;
+    }
+
+    .booking-compact .type-lead {
+      font-size: 0.8125rem;
+    }
+
+    .booking-compact .type-body {
+      font-size: 0.8125rem;
     }
   }
 

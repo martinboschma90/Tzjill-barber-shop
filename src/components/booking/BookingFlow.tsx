@@ -104,7 +104,7 @@ function ChoiceRow({
       aria-pressed={active}
       aria-label={[title, meta, aside].filter(Boolean).join(' ')}
       onClick={onClick}
-      className={`group flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left sm:gap-4 sm:px-4 sm:py-3.5 ${
+      className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left sm:gap-4 sm:px-4 sm:py-3 ${
         active
           ? 'bg-[#efeae3] text-[#2c241c]'
           : 'text-[#f6f3ee] hover:bg-[#efeae3] hover:text-[#2c241c]'
@@ -510,7 +510,7 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
   return (
     <div
       className={`min-h-0 min-w-0 flex-1 bg-[#1c1b19] text-[#f6f3ee] ${
-        compact ? 'flex flex-col overflow-hidden' : 'flex flex-col'
+        compact ? 'booking-compact flex flex-col overflow-hidden' : 'flex flex-col'
       }`}
     >
       <div
@@ -521,7 +521,7 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
         <div
           className={
             compact
-              ? 'shrink-0 px-5 pb-2 pt-1'
+              ? 'shrink-0 px-4 pb-1.5 pt-0.5 sm:px-5'
               : 'sticky top-[6.25rem] z-20 bg-[#1c1b19] px-4 pb-3 pt-4 sm:top-[6.75rem] sm:px-8 sm:pt-8'
           }
         >
@@ -570,10 +570,10 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
         <div
           className={
             compact
-              ? `min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 ${
+              ? `min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 sm:px-5 ${
                   step === 'date'
                     ? 'pb-[max(2.25rem,calc(1.75rem+env(safe-area-inset-bottom,0px)))]'
-                    : 'pb-6'
+                    : 'pb-5'
                 }`
               : `px-4 sm:px-8 ${
                   showConfirm
@@ -590,16 +590,16 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
             exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
             transition={{ duration: reduceMotion ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }}
           >
-        <header className="mt-2">
+        <header className={compact ? 'mt-1' : 'mt-2'}>
           <h1
             className={`type-headline uppercase ${
-              compact ? 'text-[clamp(1.85rem,8vw,2.6rem)]' : ''
+              compact ? 'text-[clamp(1.35rem,4.6vw,1.7rem)]' : ''
             }`}
           >
             {title}
           </h1>
           {step === 'treatment' ? (
-            <p className="type-lead mt-4 max-w-md text-white/55">
+            <p className={`type-lead max-w-md text-white/55 ${compact ? 'mt-2.5' : 'mt-4'}`}>
               {customIntro && customIntro !== STALE_BOOKING_INTRO ? (
                 customIntro
               ) : (
@@ -636,7 +636,7 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
         {step === 'treatment' ? (
           <>
             {audiences.length > 1 ? (
-              <div className="mt-6 inline-flex rounded-full bg-white/[0.06] p-1" role="tablist">
+              <div className={`${compact ? 'mt-4' : 'mt-6'} inline-flex rounded-full bg-white/[0.06] p-1`} role="tablist">
                 {audiences.map((item) => {
                   const active = item.id === (audience?.id || '')
                   return (
@@ -646,7 +646,9 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
                       role="tab"
                       aria-selected={active}
                       onClick={() => setAudienceId(item.id)}
-                      className={`type-ui rounded-full border px-4 py-2 transition-colors ${
+                      className={`type-ui rounded-full border transition-colors ${
+                        compact ? 'px-3 py-1.5' : 'px-4 py-2'
+                      } ${
                         active
                           ? 'border-[#efeae3] bg-[#efeae3] text-[#2c241c]'
                           : 'border-white/20 text-white/65 hover:border-white hover:text-white'
@@ -658,7 +660,7 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
                 })}
               </div>
             ) : null}
-            <div className="mt-7 space-y-8">
+            <div className={compact ? 'mt-5 space-y-5' : 'mt-7 space-y-8'}>
               {loading ? <p className="sr-only" role="status">Actuele behandelingen laden</p> : null}
               {audience?.sections.map((section) => (
                 <section key={section.label}>
@@ -925,13 +927,13 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
         </div>
 
         {step === 'treatment' && compact ? (
-          <div className="shrink-0 px-5 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]">
+          <div className="shrink-0 px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:px-5">
             <BookButton
               openWidget={false}
               surface="dark"
               disabled={loading || usingFallback || !selected || busy}
               onClick={() => void continueFromTreatment()}
-              className="w-full sm:w-auto"
+              className="min-h-9 w-full px-5 py-2 sm:w-auto"
             >
               {busy ? 'Bezig…' : 'Kies een kapper'}
             </BookButton>
@@ -939,13 +941,13 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
         ) : null}
 
         {step === 'employee' && compact && employees.length ? (
-          <div className="shrink-0 px-5 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]">
+          <div className="shrink-0 px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:px-5">
             <BookButton
               openWidget={false}
               surface="dark"
               disabled={!employee || busy}
               onClick={() => void continueFromEmployee()}
-              className="w-full sm:w-auto"
+              className="min-h-9 w-full px-5 py-2 sm:w-auto"
             >
               {busy ? 'Bezig…' : 'Kies dag en tijd'}
             </BookButton>
@@ -953,13 +955,13 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
         ) : null}
 
         {step === 'date' && compact && dates.length ? (
-          <div className="shrink-0 px-5 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]">
+          <div className="shrink-0 px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:px-5">
             <BookButton
               openWidget={false}
               surface="dark"
               disabled={!date || !time || busy}
               onClick={continueFromSchedule}
-              className="w-full sm:w-auto"
+              className="min-h-9 w-full px-5 py-2 sm:w-auto"
             >
               {busy ? 'Bezig…' : 'Verder'}
             </BookButton>
@@ -970,7 +972,7 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
           <div
             className={
               compact
-                ? 'shrink-0 px-5 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]'
+                ? 'shrink-0 px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:px-5'
                 : 'pointer-events-none fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:px-8'
             }
           >
@@ -987,7 +989,7 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
                 openWidget={false}
                 surface="dark"
                 disabled={busy}
-                className="w-full sm:w-auto"
+                className={compact ? 'min-h-9 w-full px-5 py-2 sm:w-auto' : 'w-full sm:w-auto'}
               >
                 {busy ? 'Bezig…' : 'Afspraak bevestigen'}
               </BookButton>
