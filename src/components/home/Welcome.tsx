@@ -8,6 +8,7 @@ import { Parallax } from '@/components/motion/Parallax'
 import { useCms } from '@/cms/CmsContext'
 import { useResolvedMediaUrl } from '@/cms/media/useResolvedMediaUrl'
 import { feedFrameClass } from '@/data/feed'
+import { studioLead } from '@/lib/publicCopy'
 
 export function Welcome() {
   const { content } = useCms()
@@ -15,6 +16,7 @@ export function Welcome() {
   const poster = useResolvedMediaUrl(posterField || null)
   const posterSrc = poster
   const welcomeImage = content.site.welcomeImageUrl?.trim() ?? ''
+  const lead = studioLead(content.site.welcomeText)
 
   return (
     <section data-cms-section="welcome" className="text-white">
@@ -30,8 +32,8 @@ export function Welcome() {
               </h2>
             </Reveal>
           ) : null}
-          {content.site.welcomeText.trim() ? (
-            <p className="type-lead mt-6 max-w-xs text-white/55">{content.site.welcomeText}</p>
+          {lead ? (
+            <p className="type-lead mt-6 max-w-xs text-white/55">{lead}</p>
           ) : null}
           <Link
             to="/over-ons"

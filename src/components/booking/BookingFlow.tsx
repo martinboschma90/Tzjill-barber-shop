@@ -614,7 +614,7 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
                 </>
               )}
             </p>
-          ) : summary ? (
+          ) : step !== 'details' && summary ? (
             <p className="mt-3 text-[13px] text-white/55">{summary}</p>
           ) : null}
         </header>
@@ -820,13 +820,25 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
             }}
           >
             <BookingWell>
-              <p className="type-lead py-3 text-white">{selected.name}</p>
-              <p className="pb-4 text-[13px] leading-relaxed text-white/55">
-                {selected.displayMinutes ? `${selected.displayMinutes} min · ` : ''}
-                {selected.priceLabel}
-                <br />
-                {barberName(employee)} · {formatDay(date)} · {formatTime(time)}
-              </p>
+              <dl className="grid gap-2 py-3 text-[13px]">
+                {(
+                  [
+                    ['Behandeling', selected.name],
+                    ['Kapper', barberName(employee)],
+                    ['Datum', formatDay(date)],
+                    ['Tijd', formatTime(time)],
+                    ['Duur', selected.displayMinutes ? `${selected.displayMinutes} min` : ''],
+                    ['Prijs', selected.priceLabel],
+                  ] as const
+                )
+                  .filter(([, value]) => value.trim())
+                  .map(([label, value]) => (
+                    <div key={label} className="flex items-baseline justify-between gap-4">
+                      <dt className="text-white/50">{label}</dt>
+                      <dd className="text-right text-white">{value}</dd>
+                    </div>
+                  ))}
+              </dl>
               <p className="pb-3 text-[12.5px] leading-relaxed text-white/65">
                 {CANCELLATION_NOTICE}
               </p>

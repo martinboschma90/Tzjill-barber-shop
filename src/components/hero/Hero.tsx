@@ -7,6 +7,7 @@ import { SiteText } from '@/cms/SiteText'
 import { useCms } from '@/cms/CmsContext'
 import { useResolvedMediaUrl } from '@/cms/media/useResolvedMediaUrl'
 import { feedFrameClass, HERO_POSTER, HERO_POSTER_AVIF, HERO_POSTER_WEBP } from '@/data/feed'
+import { heroSupport } from '@/lib/publicCopy'
 
 const DESKTOP_MEDIA_QUERY = '(min-width: 768px)'
 function isDirectVideo(url: string) {
@@ -30,6 +31,7 @@ export function Hero() {
   const playVideo = isDirectVideo(videoSrc)
   const stockPoster = isStockPoster(posterSrc)
   const showFilm = playVideo && !reduce
+  const support = heroSupport(content.site.homeHeroSubtitle)
 
   useEffect(() => {
     const el = videoRef.current
@@ -106,9 +108,9 @@ export function Hero() {
               </h1>
             </Reveal>
           ) : null}
-          {content.site.homeHeroSubtitle.trim() ? (
+          {support ? (
             <p className="type-lead mt-6 max-w-[16rem] text-white/70">
-              {content.site.homeHeroSubtitle}
+              {support}
             </p>
           ) : null}
           <div className="pointer-events-auto mt-8">

@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom'
 import { AppShell } from '@/components/layout/AppShell'
 import { PageFrame } from '@/components/layout/PageFrame'
 import { TeamSection } from '@/components/about/TeamSection'
-import { Testimonials } from '@/components/home/Testimonials'
 import { PillButton } from '@/components/ui/PillButton'
 import { BookButton } from '@/components/booking/BookButton'
 import { useCms } from '@/cms/CmsContext'
@@ -16,10 +15,11 @@ import { useReducedMotion } from 'framer-motion'
 import { useResolvedMediaUrl } from '@/cms/media/useResolvedMediaUrl'
 import { feedFrameClass, HERO_POSTER } from '@/data/feed'
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from '@/data/site'
+import { aboutParagraphs } from '@/lib/publicCopy'
 import { useAgendaStaff } from '@/lib/useAgendaStaff'
 import type { SiteContent } from '@/cms/content'
 
-const STAT_INDICES = [1, 2, 3, 4] as const
+const STAT_INDICES = [1, 2] as const
 const MISSION_INDICES = [1, 2, 3, 4] as const
 
 function aboutStats(site: SiteContent) {
@@ -107,11 +107,9 @@ export function AboutPage() {
   const stats = useMemo(() => aboutStats(site), [site])
   const missionItems = useMemo(() => aboutMission(site), [site])
   const intro = site.about[0]?.trim() ?? ''
-  const body = site.about
-    .slice(1)
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .join('\n')
+  const body = aboutParagraphs(site.about.slice(1)).join('\n')
+  const missionLead = siteText(site, 'AboutPage.4').trim()
+  const teamTitleTail = siteText(site, 'AboutPage.7').trim()
   const sideImage = site.aboutImages[1]?.trim() ?? ''
 
   return (
@@ -172,10 +170,10 @@ export function AboutPage() {
           <div className="mt-14 grid items-start gap-10 lg:grid-cols-12 lg:gap-16">
             {missionItems.length ? (
               <div className="lg:col-span-6">
-                <p className="type-subhead max-w-md text-white">
-                  <SiteText textKey="AboutPage.4" />
-                </p>
-                <ul className="mt-8 space-y-3">
+                {missionLead ? (
+                  <p className="type-subhead max-w-md text-white">{missionLead}</p>
+                ) : null}
+                <ul className={`${missionLead ? 'mt-8' : ''} space-y-3`}>
                   {missionItems.map((item, index) => {
                     const isOpen = open === index
                     return (
@@ -265,8 +263,12 @@ export function AboutPage() {
               </SectionKicker>
               <h2 className="type-headline mt-6 text-white">
                 <SiteText textKey="AboutPage.6" />
-                <br />
-                <SiteText textKey="AboutPage.7" />
+                {teamTitleTail ? (
+                  <>
+                    <br />
+                    <SiteText textKey="AboutPage.7" />
+                  </>
+                ) : null}
               </h2>
               <p className="type-lead mx-auto mt-5 max-w-lg text-white/55">
                 {waiting ? (
@@ -299,8 +301,6 @@ export function AboutPage() {
           </>
         ) : null}
       </PageFrame>
-
-      <Testimonials />
 
       <PageFrame>
         <div className="panel-cta">

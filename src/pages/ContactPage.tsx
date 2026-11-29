@@ -10,6 +10,7 @@ import { PillButton } from '@/components/ui/PillButton'
 import { phoneHref } from '@/lib/contactLinks'
 import { useCms } from '@/cms/CmsContext'
 import { feedWideClass } from '@/data/feed'
+import { contactLead } from '@/lib/publicCopy'
 import { useResolvedMediaUrl } from '@/cms/media/useResolvedMediaUrl'
 
 
@@ -33,9 +34,9 @@ export function ContactPage() {
             <br />
             <SiteText textKey="ContactPage.3" />
           </h1>
-          {site.contactIntro.trim() ? (
+          {contactLead(site.contactIntro) ? (
             <p className="type-lead mx-auto mt-5 max-w-lg text-white/55">
-              {site.contactIntro.trim()}
+              {contactLead(site.contactIntro)}
             </p>
           ) : null}
         </header>

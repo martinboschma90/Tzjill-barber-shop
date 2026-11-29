@@ -13,7 +13,7 @@
   },
   "AboutPage.4": {
     "group": "AboutPage",
-    "text": "Wij geven je de look die past bij persoonlijkheid, stijl en gezichtsvorm."
+    "text": ""
   },
   "AboutPage.5": {
     "group": "AboutPage",
@@ -21,11 +21,11 @@
   },
   "AboutPage.6": {
     "group": "AboutPage",
-    "text": "Meet"
+    "text": "Ons team"
   },
   "AboutPage.7": {
     "group": "AboutPage",
-    "text": "the team"
+    "text": ""
   },
   "AboutPage.8": {
     "group": "AboutPage",
@@ -233,11 +233,11 @@
   },
   "TeamPage.1": {
     "group": "TeamPage",
-    "text": "Meet"
+    "text": "Ons team"
   },
   "TeamPage.2": {
     "group": "TeamPage",
-    "text": "the team"
+    "text": ""
   },
   "TeamPage.intro": {
     "group": "TeamPage",
@@ -297,7 +297,7 @@
   },
   "HomePrices.3": {
     "group": "HomePrices",
-    "text": "Volledig menu →"
+    "text": "Volledige prijslijst →"
   },
   "HomePrices.4": {
     "group": "HomePrices",
@@ -373,7 +373,7 @@
   },
   "Footer.6": {
     "group": "Footer",
-    "text": "Get in touch"
+    "text": "Contact"
   },
   "MenuOverlay.1": {
     "group": "MenuOverlay",
@@ -433,27 +433,27 @@
   },
   "AboutMission.1.title": {
     "group": "AboutMission",
-    "text": "Elke coupe is maatwerk"
+    "text": "Hot towel straight razor"
   },
   "AboutMission.1.text": {
     "group": "AboutMission",
-    "text": "Strak, classic of fade — altijd in verhouding met je gezicht."
+    "text": "Scheren met de straight razor."
   },
   "AboutMission.2.title": {
     "group": "AboutMission",
-    "text": "Traditioneel, met de technieken van nu"
+    "text": ""
   },
   "AboutMission.2.text": {
     "group": "AboutMission",
-    "text": "Knippen, scheren, baard. Hot towel straight razor als het erom gaat."
+    "text": ""
   },
   "AboutMission.3.title": {
     "group": "AboutMission",
-    "text": "Een look die bij je past"
+    "text": ""
   },
   "AboutMission.3.text": {
     "group": "AboutMission",
-    "text": "Persoonlijkheid, stijl en gezichtsvorm. Niet een trend van de week."
+    "text": ""
   },
   "AboutMission.4.title": {
     "group": "AboutMission",

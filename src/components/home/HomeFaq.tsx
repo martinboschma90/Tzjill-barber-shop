@@ -1,9 +1,8 @@
 import { SiteText } from '@/cms/SiteText'
 import { useMemo, useState } from 'react'
 import { Reveal } from '@/components/motion/Reveal'
-import { buttonClass } from '@/components/ui/buttonStyles'
 import { useCms } from '@/cms/CmsContext'
-import type { FaqCategory, FaqItem } from '@/cms/content'
+import type { FaqCategory } from '@/cms/content'
 
 function visibleCategories(categories: FaqCategory[]): FaqCategory[] {
   return categories
@@ -21,30 +20,13 @@ export function HomeFaq() {
     () => visibleCategories(content.site.faqCategories ?? []),
     [content.site.faqCategories],
   )
-  const filters = useMemo(
-    () => [
-      { id: 'all', label: 'Alle' },
-      ...categories.map((category) => ({
-        id: category.id,
-        label: category.title.trim() || category.id,
-      })),
-    ],
-    [categories],
-  )
-  const allItems = useMemo(
+  const items = useMemo(
     () => categories.flatMap((category) => category.items),
     [categories],
   )
-  const [filter, setFilter] = useState<string>('all')
   const [open, setOpen] = useState<string | null>(null)
 
-  const visible: FaqItem[] = useMemo(() => {
-    if (filter === 'all') return allItems
-    const match = categories.find((category) => category.id === filter)
-    return match?.items ?? []
-  }, [allItems, categories, filter])
-
-  if (!allItems.length) return null
+  if (!items.length) return null
 
   return (
     <section data-cms-section="texts-HomeFaq" id="faq" className="text-white">
@@ -66,34 +48,8 @@ export function HomeFaq() {
             </p>
         </div>
 
-        {filters.length > 1 ? (
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-            {filters.map((item) => {
-              const active = filter === item.id
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => {
-                    setFilter(item.id)
-                    setOpen(null)
-                  }}
-                  className={buttonClass({
-                    variant: active ? 'solid' : 'ghost',
-                    surface: 'dark',
-                    className: 'px-5 py-2.5',
-                  })}
-                >
-                  {item.label}
-                </button>
-              )
-            })}
-          </div>
-        ) : null}
-
         <ul className="mx-auto mt-10 max-w-2xl space-y-3">
-          {visible.map((item) => {
+          {items.map((item) => {
             const isOpen = open === item.id
             return (
               <li
