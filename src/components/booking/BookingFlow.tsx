@@ -95,8 +95,8 @@ function ChoiceRow({
   leading?: ReactNode
   onClick: () => void
 }) {
-  const titleColor = active ? 'text-[#2c241c]' : 'text-[#f6f3ee] group-hover:text-[#2c241c]'
-  const metaColor = active ? 'text-[#2c241c]/55' : 'text-white/65 group-hover:text-[#2c241c]/55'
+  const titleColor = active ? 'text-[#2c241c]' : 'text-white group-hover:text-[#2c241c]'
+  const metaColor = active ? 'text-[#2c241c]/75' : 'text-white/70 group-hover:text-[#2c241c]/75'
   const asideColor = active ? 'text-[#2c241c]/75' : 'text-white/65 group-hover:text-[#2c241c]/75'
   const rule = active ? 'border-[#2c241c]/25' : 'border-white/20 group-hover:border-[#2c241c]/25'
   return (
@@ -107,8 +107,8 @@ function ChoiceRow({
       onClick={onClick}
       className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left sm:gap-4 sm:px-4 sm:py-3 ${
         active
-          ? 'bg-[#efeae3] text-[#2c241c]'
-          : 'text-[#f6f3ee] hover:bg-[#efeae3] hover:text-[#2c241c]'
+          ? 'bg-white text-[#2c241c]'
+          : 'text-white hover:bg-white hover:text-[#2c241c]'
       }`}
     >
       {leading}
@@ -545,7 +545,7 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
 
   return (
     <div
-      className={`min-h-0 min-w-0 flex-1 bg-[#1c1b19] text-[#f6f3ee] ${
+      className={`min-h-0 min-w-0 flex-1 bg-[#1c1b19] text-white ${
         compact ? 'booking-compact flex flex-col overflow-hidden' : 'flex flex-col'
       }`}
     >
@@ -566,16 +566,16 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
               <button
                 type="button"
                 onClick={back}
-                className="type-ui shrink-0 text-[#f6f3ee]/75 hover:text-[#f6f3ee]"
+                className="type-ui shrink-0 text-white/75 hover:text-white"
               >
                 ← Terug
               </button>
             ) : null}
             {step === 'success' || step === 'verify' ? (
-              <p className="type-label text-[#f6f3ee]/75">Tzjill · Leeuwarden</p>
+              <p className="type-label text-white/75">Tzjill · Leeuwarden</p>
             ) : (
               <>
-                <p className="ml-auto min-w-0 text-right text-[0.8125rem] font-medium leading-snug text-[#f6f3ee] sm:hidden">
+                <p className="ml-auto min-w-0 text-right text-[0.8125rem] font-medium leading-snug text-white sm:hidden">
                   Stap {stepIndex + 1} van {STEPS.length} · {STEPS[stepIndex]?.label}
                 </p>
                 <ol
@@ -591,10 +591,10 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
                         aria-current={state === 'current' ? 'step' : undefined}
                         className={`type-label whitespace-nowrap ${
                           state === 'current'
-                            ? 'text-[#f6f3ee]'
+                            ? 'text-white'
                             : state === 'done'
-                              ? 'text-[#f6f3ee]/70'
-                              : 'text-[#f6f3ee]/55'
+                              ? 'text-white/70'
+                              : 'text-white/55'
                         }`}
                       >
                         <span className="tabular-nums">{String(index + 1).padStart(2, '0')}</span>
@@ -661,12 +661,12 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
         </header>
 
         {error ? (
-          <p role="alert" className="mt-5 max-w-lg text-[13px] leading-relaxed text-[#f6f3ee]/70">
+          <p role="alert" className="mt-5 max-w-lg text-[13px] leading-relaxed text-white/70">
             {error}
           </p>
         ) : null}
         {usingFallback && step === 'treatment' ? (
-          <p role="alert" className="mt-5 max-w-lg text-[13px] leading-relaxed text-[#f6f3ee]/70">
+          <p role="alert" className="mt-5 max-w-lg text-[13px] leading-relaxed text-white/70">
             De agenda is nu niet bereikbaar. Deze prijzen zijn van de laatst bekende lijst. Bel{' '}
             <a href={`tel:${phoneTel(phone)}`} className="text-white/80 hover:text-white">
               {phone}
@@ -692,7 +692,7 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
                         compact ? 'px-3 py-1.5' : 'px-4 py-2'
                       } ${
                         active
-                          ? 'border-[#efeae3] bg-[#efeae3] text-[#2c241c]'
+                          ? 'border-white bg-white text-[#2c241c]'
                           : 'border-white/20 text-white/65 hover:border-white hover:text-white'
                       }`}
                     >
@@ -728,7 +728,7 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
                 </section>
               ))}
             </div>
-            <p className="mt-6 text-[12.5px] leading-relaxed text-[#f6f3ee]/65">
+            <p className="mt-6 text-[12.5px] leading-relaxed text-white/65">
               {CANCELLATION_NOTICE}
             </p>
             {compact ? null : (
@@ -824,8 +824,8 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
                             onClick={() => pickTime(slot)}
                             className={`type-ui min-w-[4.5rem] rounded-full border px-4 py-3 ${
                               selectedSlot
-                                ? 'border-[#efeae3] bg-[#efeae3] text-[#2c241c]'
-                                : 'border-white/75 bg-white/5 text-white hover:border-[#efeae3] hover:bg-[#efeae3] hover:text-[#2c241c]'
+                                ? 'border-white bg-white text-[#2c241c]'
+                                : 'border-white/75 bg-white/5 text-white hover:border-white hover:bg-white hover:text-[#2c241c]'
                             }`}
                           >
                             {formatTime(slot)}
@@ -931,7 +931,7 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
               void submitCode()
             }}
           >
-            <p className="type-lead text-[#f6f3ee]/60">
+            <p className="type-lead text-white/60">
               We hebben een code van 4 cijfers gemaild. Vul die hier in om de afspraak vast te zetten.
             </p>
             <input
@@ -940,7 +940,7 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
               maxLength={4}
               value={code}
               onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 4))}
-              className="type-headline mt-6 w-full rounded-2xl border border-white/15 bg-transparent px-4 py-4 text-center tracking-[0.4em] text-[#f6f3ee] outline-none focus:border-[#f6f3ee]"
+              className="type-headline mt-6 w-full rounded-2xl border border-white/15 bg-transparent px-4 py-4 text-center tracking-[0.4em] text-white outline-none focus:border-white"
               aria-label="Bevestigingscode"
             />
             <BookButton
@@ -958,13 +958,13 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
 
         {step === 'success' && selected ? (
           <div className="mt-7 max-w-lg">
-            <p className="type-lead text-[#f6f3ee]/70">
+            <p className="type-lead text-white/70">
               {selected.name} bij {barberName(employee)}, {formatDay(date)} om {formatTime(time)}. Je krijgt
               een mail ter bevestiging.
             </p>
-            <p className="mt-4 text-[13px] text-[#f6f3ee]/45">
+            <p className="mt-4 text-[13px] text-white/45">
               Wijzigen of afzeggen kan via die mail, of bel{' '}
-              <a href={`tel:${phoneTel(phone)}`} className="text-[#f6f3ee]/75">
+              <a href={`tel:${phoneTel(phone)}`} className="text-white/75">
                 {phone}
               </a>
               .
@@ -1076,8 +1076,8 @@ function BarberAvatar({
       <span
         className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full border ${
           active
-            ? 'border-[#2c241c]/20 bg-[#2c241c] text-[#efeae3]'
-            : 'border-white/15 bg-white/[0.06] text-[#f6f3ee] group-hover:border-[#2c241c]/20 group-hover:bg-[#2c241c] group-hover:text-[#efeae3]'
+            ? 'border-[#2c241c]/20 bg-[#2c241c] text-white'
+            : 'border-white/15 bg-white/[0.06] text-white group-hover:border-[#2c241c]/20 group-hover:bg-[#2c241c] group-hover:text-white'
         }`}
       >
         <AnyBarberIcon />
@@ -1112,7 +1112,7 @@ function BarberAvatar({
   return (
     <span
       className={`type-ui flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${
-        active ? 'bg-[#2c241c] text-[#efeae3]' : 'bg-[#efeae3] text-[#2c241c] group-hover:bg-[#2c241c] group-hover:text-[#efeae3]'
+        active ? 'bg-[#2c241c] text-white' : 'bg-white text-[#2c241c] group-hover:bg-[#2c241c] group-hover:text-white'
       }`}
       aria-hidden
     >
@@ -1156,7 +1156,7 @@ function Field({
         autoComplete={autoComplete}
         required={label !== 'Achternaam'}
         onChange={(event) => onChange(event.target.value)}
-        className="mt-2 w-full rounded-full border border-white/25 bg-transparent px-4 py-3 text-[15px] text-white focus:border-[#efeae3]"
+        className="mt-2 w-full rounded-full border border-white/25 bg-transparent px-4 py-3 text-[15px] text-white focus:border-white"
       />
     </label>
   )

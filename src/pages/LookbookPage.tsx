@@ -79,7 +79,7 @@ export function LookbookPage() {
           </PillButton>
         </div>
         {images.length === 0 ? (
-          <p className="type-lead mt-16 max-w-sm text-white/50"><SiteText textKey="LookbookPage.3" /></p>
+          <p className="type-lead mt-16 max-w-sm text-white/75"><SiteText textKey="LookbookPage.3" /></p>
         ) : (
           <ul className="mt-16 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {images.map((image, index) => (

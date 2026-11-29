@@ -38,7 +38,7 @@ function aboutMission(site: SiteContent) {
 
 function SectionKicker({ children }: { children: import('react').ReactNode }) {
   return (
-    <p className="type-label inline-flex items-center justify-center gap-2 rounded-full bg-[#efeae3] px-3.5 py-1.5 text-[#2c241c]">
+    <p className="type-label inline-flex items-center justify-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[#2c241c]">
       <span className="h-1.5 w-1.5 rounded-full bg-[#2c241c]" aria-hidden />
       {children}
     </p>
@@ -181,8 +181,8 @@ export function AboutPage() {
                         key={`${item.title}-${index}`}
                         className={`group overflow-hidden rounded-[1.25rem] border transition-colors duration-300 sm:rounded-[1.5rem] ${
                           isOpen
-                            ? 'border-[#efeae3] bg-[#efeae3]'
-                            : 'border-white/12 bg-white/[0.03] hover:border-[#efeae3] hover:bg-[#efeae3]'
+                            ? 'border-white bg-white'
+                            : 'border-white/12 bg-white/[0.03] hover:border-white hover:bg-white'
                         }`}
                       >
                         {item.title.trim() ? (
@@ -205,7 +205,7 @@ export function AboutPage() {
                               aria-hidden
                               className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm ${
                                 isOpen
-                                  ? 'bg-[#2c241c] text-[#efeae3]'
+                                  ? 'bg-[#2c241c] text-white'
                                   : 'border border-white/25 text-white/70'
                               }`}
                             >

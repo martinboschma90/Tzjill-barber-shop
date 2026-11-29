@@ -75,7 +75,7 @@ export function Newsletter() {
               </button>
             </form>
             {error ? (
-              <p role="alert" className="type-body mt-4 text-[#e8c4a8]">
+              <p role="alert" className="type-body mt-4 text-white">
                 {error}{' '}
                 {content.site.contact[0]?.email?.trim() ? (
                   <a href={`mailto:${content.site.contact[0].email.trim()}`} className="underline">

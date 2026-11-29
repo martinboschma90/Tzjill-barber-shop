@@ -14,7 +14,7 @@ import {
 const OPEN_DELAY_MS = 20_000
 
 const fieldClass =
-  'mt-2 w-full rounded-full border border-white/20 bg-white/5 px-5 py-3 type-body text-white outline-none placeholder:text-white/35 transition-colors focus:border-[#efeae3]'
+  'mt-2 w-full rounded-full border border-white/20 bg-white/5 px-5 py-3 type-body text-white outline-none placeholder:text-white/55 transition-colors focus:border-white'
 
 export function PromoSignupModal({ preview = false }: { preview?: boolean }) {
   const titleId = useId()
@@ -150,8 +150,8 @@ export function PromoSignupModal({ preview = false }: { preview?: boolean }) {
             ×
           </button>
 
-          <p className="type-label mt-1 inline-flex items-center gap-2 pr-12 text-[#efeae3]/70">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#c4a574]" aria-hidden />
+          <p className="type-label mt-1 inline-flex items-center gap-2 pr-12 text-white/70">
+            <span className="h-1.5 w-1.5 rounded-full bg-white" aria-hidden />
             {copy('popup.label')}
           </p>
           <h2
@@ -211,14 +211,14 @@ export function PromoSignupModal({ preview = false }: { preview?: boolean }) {
                 />
               </label>
               {error ? (
-                <p className="type-body text-[0.85rem] text-[#e8c4a8]" role="alert">
+                <p className="type-body text-[0.85rem] text-white" role="alert">
                   {error}
                 </p>
               ) : null}
               <button
                 type="submit"
                 disabled={sending}
-                className="type-ui mt-1 inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#efeae3] bg-[#efeae3] px-6 py-3 text-[#2c241c] transition-[color,background-color] duration-[320ms] hover:border-white hover:bg-white disabled:pointer-events-none disabled:opacity-60"
+                className="type-ui mt-1 inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white bg-white px-6 py-3 text-[#2c241c] transition-[color,background-color] duration-[320ms] hover:bg-transparent hover:text-white disabled:pointer-events-none disabled:opacity-60"
               >
                 {sending ? <Spinner /> : null}
                 {sending ? 'Versturen' : copy('popup.button')}

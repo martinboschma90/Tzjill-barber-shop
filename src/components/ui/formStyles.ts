@@ -4,4 +4,4 @@ export const darkUnderlineFieldClass =
 
 /** Rounded fields on dark booking surfaces. */
 export const darkRoundedFieldClass =
-  'w-full rounded-full border border-white/20 bg-transparent px-4 py-3 text-[15px] text-white outline-none focus:border-cream-soft'
+  'w-full rounded-full border border-white/20 bg-transparent px-4 py-3 text-[15px] text-white outline-none focus:border-white'
