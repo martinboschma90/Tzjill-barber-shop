@@ -1,6 +1,10 @@
 /** Visitors never see the agenda vendor. CMS booking tools may still name it. */
 export function hideBookingVendor(value) {
   if (!value || !/salonhub/i.test(value)) return value
+  const trimmed = value.trim()
+  if (/^https?:\/\//i.test(trimmed) || /(?:^|\/\/)[\w.-]*salonhub\.nl/i.test(trimmed) || /\/api\/salonhub/i.test(trimmed)) {
+    return value
+  }
   return value
     .replace(/online\s+via\s+Salonhub/gi, 'online')
     .replace(/via\s+Salonhub/gi, 'online')

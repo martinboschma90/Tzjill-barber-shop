@@ -9,6 +9,13 @@ describe('hideBookingVendor', () => {
     expect(hideBookingVendor('Boek online op deze site.')).toBe('Boek online op deze site.')
   })
 
+  it('does not rewrite vendor CDN or widget URLs', () => {
+    expect(hideBookingVendor('https://images.salonhub.nl/employee.jpg')).toBe(
+      'https://images.salonhub.nl/employee.jpg',
+    )
+    expect(hideBookingVendor('/api/salonhub')).toBe('/api/salonhub')
+  })
+
   it('removes the agenda vendor from visitor-facing sentences', () => {
     expect(hideBookingVendor('Boek online via Salonhub.')).toBe('Boek online.')
     expect(hideBookingVendor('Kies je kapper bij het boeken in Salonhub.')).toBe(

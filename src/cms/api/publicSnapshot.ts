@@ -1,12 +1,13 @@
 import type { CmsContent } from '@/cms/content'
 import { getArtistStatus } from '@/cms/artistVisibility'
+import { hideVendorInPublicSite } from '@/lib/hideBookingVendor'
 
 export type PublicSnapshot = { site: unknown; team: unknown[]; artists: unknown[] }
 
 /** Same projection as tzjill.build_published / api/content publicSnapshot. */
 export function projectPublishedFromDraft(content: CmsContent): PublicSnapshot {
   return {
-    site: content.site,
+    site: hideVendorInPublicSite(content.site) as CmsContent['site'],
     team: content.team.filter((member) => member.name.trim()),
     artists: content.artists.filter(
       (artist) => artist.visible !== false && getArtistStatus(artist) === 'published',
