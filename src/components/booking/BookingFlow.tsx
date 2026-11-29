@@ -14,6 +14,7 @@ import {
   type BookableTreatment,
 } from '@/data/salonhubCatalog'
 import { PHONE_TEL } from '@/data/site'
+import { CANCELLATION_NOTICE } from '@/lib/cancellationNotice'
 import {
   bookAppointment,
   loadDates,
@@ -687,10 +688,7 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
               ))}
             </div>
             <p className="mt-6 text-[12.5px] leading-relaxed text-[#f6f3ee]/65">
-              <span className="font-medium uppercase tracking-[0.12em] text-[#f6f3ee]/70">
-                No-show €20.
-              </span>{' '}
-              Binnen 12 uur afzeggen of niet komen.
+              {CANCELLATION_NOTICE}
             </p>
             {compact ? null : (
               <BookButton
@@ -830,7 +828,7 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
                 {barberName(employee)} · {formatDay(date)} · {formatTime(time)}
               </p>
               <p className="pb-3 text-[12.5px] leading-relaxed text-white/65">
-                No-show €20 als je niet komt of binnen 12 uur afzegt.
+                {CANCELLATION_NOTICE}
               </p>
             </BookingWell>
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
@@ -863,6 +861,12 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
                 onChange={(telephone) => setCustomer((current) => ({ ...current, telephone }))}
               />
             </div>
+            <p className="mt-4 text-[12.5px] leading-relaxed text-white/55">
+              Je naam, e-mailadres en telefoonnummer gebruiken we om deze afspraak te maken en te bevestigen.{' '}
+              <a href="/privacy" className="underline hover:text-white">
+                Privacy
+              </a>
+            </p>
           </form>
         ) : null}
 

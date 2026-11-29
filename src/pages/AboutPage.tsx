@@ -16,6 +16,7 @@ import { useReducedMotion } from 'framer-motion'
 import { useResolvedMediaUrl } from '@/cms/media/useResolvedMediaUrl'
 import { feedFrameClass, HERO_POSTER } from '@/data/feed'
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from '@/data/site'
+import { useAgendaStaff } from '@/lib/useAgendaStaff'
 import type { SiteContent } from '@/cms/content'
 
 const STAT_INDICES = [1, 2, 3, 4] as const
@@ -99,7 +100,10 @@ export function AboutPage() {
   const { content } = useCms()
   const { site } = content
   const [open, setOpen] = useState(0)
-  const team = site.teamVisible === false ? [] : content.team.filter((member) => member.name.trim())
+  const named = site.teamVisible === false ? [] : content.team.filter((member) => member.name.trim())
+  const agenda = useAgendaStaff(site.teamVisible !== false && named.length === 0)
+  const team = named.length ? named : agenda ?? []
+  const waiting = site.teamVisible !== false && named.length === 0 && agenda === null
   const stats = useMemo(() => aboutStats(site), [site])
   const missionItems = useMemo(() => aboutMission(site), [site])
   const intro = site.about[0]?.trim() ?? ''
@@ -265,14 +269,16 @@ export function AboutPage() {
                 <SiteText textKey="AboutPage.7" />
               </h2>
               <p className="type-lead mx-auto mt-5 max-w-lg text-white/55">
-                {team.length ? (
+                {waiting ? (
+                  <span role="status">Team laden</span>
+                ) : team.length ? (
                   <SiteText textKey="AboutPage.teamIntroWithTeam" />
                 ) : (
                   <SiteText textKey="AboutPage.teamIntroEmpty" />
                 )}
               </p>
             </div>
-            {team.length ? (
+            {waiting ? null : team.length ? (
               <>
                 <div className="mt-14">
                   <TeamSection members={team} />
@@ -285,9 +291,9 @@ export function AboutPage() {
               </>
             ) : (
               <div className="mt-10 text-center">
-                <BookButton surface="dark">
-                  <SiteText textKey="AboutPage.9" />
-                </BookButton>
+                <Link to="/team" className="type-ui text-white/50 hover:text-white">
+                  <SiteText textKey="AboutPage.8" />
+                </Link>
               </div>
             )}
           </>

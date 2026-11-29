@@ -1,3 +1,5 @@
+import { CANCELLATION_NOTICE } from '@/lib/cancellationNotice'
+
 export const SHOP_FAQ_ITEMS = [
   {
     q: 'Hoe maak ik een afspraak?',
@@ -6,7 +8,7 @@ export const SHOP_FAQ_ITEMS = [
   },
   {
     q: 'Kan ik annuleren of verzetten?',
-    a: 'Laat het zo vroeg mogelijk weten, bij voorkeur 24 uur van tevoren, via de bevestiging of telefonisch.',
+    a: CANCELLATION_NOTICE,
     tag: 'afspraak' as const,
   },
   {

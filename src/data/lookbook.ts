@@ -9,6 +9,16 @@ export const lookbookFilters = [
 
 export type LookbookFilterId = (typeof lookbookFilters)[number]['id']
 
+export function lookbookFiltersWithResults(
+  images: readonly { tags: readonly string[] }[],
+) {
+  return lookbookFilters.filter(
+    (filter) =>
+      filter.id === 'all' ||
+      images.some((image) => image.tags.includes(filter.id)),
+  )
+}
+
 export const lookbookImages = [
   {
     src: feed.dsc00016,
