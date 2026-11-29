@@ -690,7 +690,7 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
               <span className="font-medium uppercase tracking-[0.12em] text-[#f6f3ee]/70">
                 No-show €20.
               </span>{' '}
-              Binnen 2 uur afzeggen of niet komen.
+              Binnen 12 uur afzeggen of niet komen.
             </p>
             {compact ? null : (
               <BookButton
@@ -830,7 +830,7 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
                 {barberName(employee)} · {formatDay(date)} · {formatTime(time)}
               </p>
               <p className="pb-3 text-[12.5px] leading-relaxed text-white/65">
-                No-show €20 als je niet komt of binnen 2 uur afzegt.
+                No-show €20 als je niet komt of binnen 12 uur afzegt.
               </p>
             </BookingWell>
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
