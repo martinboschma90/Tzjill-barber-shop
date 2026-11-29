@@ -45,7 +45,7 @@ function PriceRows({ items }: { items: ShopMenuItem[] }) {
         >
           <span className="type-lead text-white/85">{item.name}</span>
           <span className="min-w-6 flex-1 border-b border-dotted border-white/20" aria-hidden />
-          <span className="type-ui nums shrink-0 text-white/40">{item.price}</span>
+          <span className="type-ui nums shrink-0 text-white/85">{item.price}</span>
         </li>
       ))}
     </ul>

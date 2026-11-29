@@ -75,12 +75,12 @@ export function DateAgenda({ dates, value, onSelect }: DateAgendaProps) {
           aria-label="Vorige maand"
           disabled={monthIndex <= 0}
           onClick={() => setCursor(months[monthIndex - 1] || activeMonth)}
-          className="type-ui flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-[#f6f3ee] disabled:border-white/10 disabled:text-white/25"
+          className="type-ui flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white disabled:border-white/10 disabled:text-white/25"
         >
           ←
         </button>
         <div className="min-w-0 text-center">
-          <p className="type-lead capitalize text-[#f6f3ee]">{monthTitle(activeMonth)}</p>
+          <p className="type-lead capitalize text-white">{monthTitle(activeMonth)}</p>
           <p className="type-label mt-1 text-white/65">
             {openThisMonth} {openThisMonth === 1 ? 'dag vrij' : 'dagen vrij'}
           </p>
@@ -90,7 +90,7 @@ export function DateAgenda({ dates, value, onSelect }: DateAgendaProps) {
           aria-label="Volgende maand"
           disabled={monthIndex >= months.length - 1}
           onClick={() => setCursor(months[monthIndex + 1] || activeMonth)}
-          className="type-ui flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-[#f6f3ee] disabled:border-white/10 disabled:text-white/25"
+          className="type-ui flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white disabled:border-white/10 disabled:text-white/25"
         >
           →
         </button>
@@ -117,9 +117,9 @@ export function DateAgenda({ dates, value, onSelect }: DateAgendaProps) {
               }}
               className={`flex h-11 items-center justify-center rounded-xl text-[15px] ${
                 value === cell.iso
-                  ? 'bg-[#efeae3] text-[#2c241c]'
+                  ? 'bg-white text-[#2c241c]'
                   : cell.open
-                    ? 'bg-white/[0.06] text-[#f6f3ee] hover:bg-[#efeae3] hover:text-[#2c241c]'
+                    ? 'bg-white/[0.06] text-white hover:bg-white hover:text-[#2c241c]'
                     : 'text-white/20'
               }`}
             >
@@ -134,11 +134,11 @@ export function DateAgenda({ dates, value, onSelect }: DateAgendaProps) {
       <div className="mt-4 border-t border-white/10 pt-4">
         {value ? (
           <>
-            <p className="type-lead capitalize text-[#f6f3ee]">{longDay(value)}</p>
-            <p className="mt-1 text-[13px] leading-relaxed text-white/50">Kies een tijd voor deze dag.</p>
+            <p className="type-lead capitalize text-white">{longDay(value)}</p>
+            <p className="mt-1 text-[13px] leading-relaxed text-white/75">Kies een tijd voor deze dag.</p>
           </>
         ) : (
-          <p className="text-[13px] leading-relaxed text-white/50">
+          <p className="text-[13px] leading-relaxed text-white/75">
             Kies een vrije dag. Alleen dagen met plek in de agenda zijn aanklikbaar.
           </p>
         )}

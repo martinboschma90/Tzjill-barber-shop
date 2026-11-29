@@ -3,7 +3,6 @@ import { Hero } from '@/components/hero/Hero'
 import { Welcome } from '@/components/home/Welcome'
 import { HomeCollabs } from '@/components/home/HomeCollabs'
 import { Treatments } from '@/components/home/Treatments'
-import { HomePrices } from '@/components/home/HomePrices'
 import { InstagramFeed } from '@/components/home/InstagramFeed'
 import { Testimonials } from '@/components/home/Testimonials'
 import { HomeFaq } from '@/components/home/HomeFaq'
@@ -46,7 +45,6 @@ export function HomePage() {
       {heroVisible ? <Hero /> : null}
       <Welcome />
       <Treatments />
-      <HomePrices />
       <HomeCollabs />
       <InstagramFeed />
       <Testimonials />

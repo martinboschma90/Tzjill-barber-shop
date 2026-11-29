@@ -41,7 +41,7 @@ export const site = {
   about: [
     'Specialized in trendy haircuts and hot towel straight razor shaves.',
     'Elke coupe is maatwerk: knippen, scheren en baard — traditioneel barbierwerk, met de technieken van nu. Tag ons met #tzjill.',
-    'Wij geven je de look die past bij persoonlijkheid, stijl en gezichtsvorm. Ook de verzorging van haar, baard en gezicht.',
+    '',
   ],
   photoCredits: '',
   legalLinks: [

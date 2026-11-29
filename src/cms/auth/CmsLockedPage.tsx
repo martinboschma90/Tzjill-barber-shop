@@ -5,7 +5,7 @@ export function CmsLockedPage() {
   return (
     <div
       data-cms
-      className="flex min-h-svh flex-col items-center justify-center bg-[#f6f3ee] px-6 text-center text-[#1c1b19]"
+      className="flex min-h-svh flex-col items-center justify-center bg-white px-6 text-center text-[#1c1b19]"
       style={{ fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif" }}
     >
       <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#3a2f28]/45">

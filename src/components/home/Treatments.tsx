@@ -1,14 +1,18 @@
+import { SiteText } from '@/cms/SiteText'
 import { ResolvedImg } from '@/components/ui/ResolvedMedia'
 import { Link } from 'react-router-dom'
+import { BookButton } from '@/components/booking/BookButton'
 import { Reveal } from '@/components/motion/Reveal'
 import { MediaReveal } from '@/components/motion/MediaReveal'
 import { useCms } from '@/cms/CmsContext'
-import { cloneTreatments } from '@/cms/content'
+import { cloneShopMenu, cloneTreatments } from '@/cms/content'
 import { feedFrameClass } from '@/data/feed'
+import { priceForTreatmentTitle } from '@/data/homeTreatmentPrice'
 export function Treatments() {
   const { content } = useCms()
   const { site } = content
   const items = site.treatments ?? cloneTreatments()
+  const menu = site.shopMenu !== undefined ? site.shopMenu : cloneShopMenu()
   const hasHeader =
     site.treatmentsKicker.trim() ||
     site.treatmentsTitle.trim() ||
@@ -50,6 +54,7 @@ export function Treatments() {
               if (!item.title.trim() && !item.text.trim() && !item.image.trim()) {
                 return null
               }
+              const price = priceForTreatmentTitle(item.title, menu)
               return (
                 <li key={`${item.title}-${index}`}>
                   <Reveal delay={0.08 + index * 0.1}>
@@ -73,10 +78,17 @@ export function Treatments() {
                         </MediaReveal>
                       ) : null}
                       {item.title.trim() ? (
-                        <h3 className="type-subhead mt-5 text-white">{item.title}</h3>
+                        <h3 className="type-subhead mt-5 flex items-baseline justify-between gap-4 text-white">
+                          <span>{item.title}</span>
+                          {price ? (
+                            <span className="type-ui nums shrink-0 text-white/90">
+                              {price}
+                            </span>
+                          ) : null}
+                        </h3>
                       ) : null}
                       {item.text.trim() ? (
-                        <p className="type-lead mt-2 text-white/50">{item.text}</p>
+                        <p className="type-lead mt-2 text-white/75">{item.text}</p>
                       ) : null}
                     </Link>
                   </Reveal>
@@ -85,6 +97,12 @@ export function Treatments() {
             })}
           </ul>
         ) : null}
+        <div className="mt-10 flex flex-wrap items-center gap-3">
+          <Link to="/prijzen" className="type-ui text-white/65 hover:text-white">
+            <SiteText textKey="HomePrices.3" />
+          </Link>
+          <BookButton surface="dark"><SiteText textKey="HomePrices.4" /></BookButton>
+        </div>
       </div>
     </section>
   )

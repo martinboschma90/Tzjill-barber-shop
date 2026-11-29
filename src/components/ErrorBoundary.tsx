@@ -59,7 +59,7 @@ export class ErrorBoundary extends Component<Props, State> {
             display: 'grid',
             placeItems: 'center',
             padding: '2rem',
-            background: '#f5f3ef',
+            background: '#ffffff',
             color: '#111111',
             fontFamily: 'system-ui, sans-serif',
             textAlign: 'center',

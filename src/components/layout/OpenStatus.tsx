@@ -25,7 +25,7 @@ export function OpenStatus({ className = '' }: { className?: string }) {
     <p className={`type-ui nums inline-flex items-center gap-2 ${className}`}>
       <span
         aria-hidden
-        className={`h-1.5 w-1.5 rounded-full ${open ? 'bg-[#c4a574]' : 'bg-white/35'}`}
+        className={`h-1.5 w-1.5 rounded-full ${open ? 'bg-white' : 'bg-white/35'}`}
       />
       {label}
     </p>

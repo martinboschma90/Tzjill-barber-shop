@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom'
 import { AppShell } from '@/components/layout/AppShell'
 import { PageFrame } from '@/components/layout/PageFrame'
 import { TeamSection } from '@/components/about/TeamSection'
-import { Testimonials } from '@/components/home/Testimonials'
 import { PillButton } from '@/components/ui/PillButton'
 import { BookButton } from '@/components/booking/BookButton'
 import { useCms } from '@/cms/CmsContext'
@@ -16,9 +15,11 @@ import { useReducedMotion } from 'framer-motion'
 import { useResolvedMediaUrl } from '@/cms/media/useResolvedMediaUrl'
 import { feedFrameClass, HERO_POSTER } from '@/data/feed'
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from '@/data/site'
+import { aboutParagraphs } from '@/lib/publicCopy'
+import { useAgendaStaff } from '@/lib/useAgendaStaff'
 import type { SiteContent } from '@/cms/content'
 
-const STAT_INDICES = [1, 2, 3, 4] as const
+const STAT_INDICES = [1, 2] as const
 const MISSION_INDICES = [1, 2, 3, 4] as const
 
 function aboutStats(site: SiteContent) {
@@ -37,7 +38,7 @@ function aboutMission(site: SiteContent) {
 
 function SectionKicker({ children }: { children: import('react').ReactNode }) {
   return (
-    <p className="type-label inline-flex items-center justify-center gap-2 rounded-full bg-[#efeae3] px-3.5 py-1.5 text-[#2c241c]">
+    <p className="type-label inline-flex items-center justify-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[#2c241c]">
       <span className="h-1.5 w-1.5 rounded-full bg-[#2c241c]" aria-hidden />
       {children}
     </p>
@@ -99,15 +100,16 @@ export function AboutPage() {
   const { content } = useCms()
   const { site } = content
   const [open, setOpen] = useState(0)
-  const team = site.teamVisible === false ? [] : content.team.filter((member) => member.name.trim())
+  const named = site.teamVisible === false ? [] : content.team.filter((member) => member.name.trim())
+  const agenda = useAgendaStaff(site.teamVisible !== false && named.length === 0)
+  const team = named.length ? named : agenda ?? []
+  const waiting = site.teamVisible !== false && named.length === 0 && agenda === null
   const stats = useMemo(() => aboutStats(site), [site])
   const missionItems = useMemo(() => aboutMission(site), [site])
   const intro = site.about[0]?.trim() ?? ''
-  const body = site.about
-    .slice(1)
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .join('\n')
+  const body = aboutParagraphs(site.about.slice(1)).join('\n')
+  const missionLead = siteText(site, 'AboutPage.4').trim()
+  const teamTitleTail = siteText(site, 'AboutPage.7').trim()
   const sideImage = site.aboutImages[1]?.trim() ?? ''
 
   return (
@@ -139,7 +141,7 @@ export function AboutPage() {
                       </p>
                     ) : null}
                     {item.label.trim() ? (
-                      <p className="type-label mt-2 text-[0.65rem] tracking-[0.12em] text-white/65 sm:mt-2.5">
+                      <p className="type-label mt-2 text-[0.75rem] tracking-[0.08em] text-white/80 sm:mt-2.5">
                         {item.label}
                       </p>
                     ) : null}
@@ -150,7 +152,7 @@ export function AboutPage() {
           </ul>
         ) : null}
 
-        <div className="mx-auto mt-20 max-w-3xl text-center sm:mt-24">
+        <div className="mx-auto mt-12 max-w-3xl text-center sm:mt-16">
           <SectionKicker>
             <SiteText textKey="AboutPage.2" />
           </SectionKicker>
@@ -168,10 +170,10 @@ export function AboutPage() {
           <div className="mt-14 grid items-start gap-10 lg:grid-cols-12 lg:gap-16">
             {missionItems.length ? (
               <div className="lg:col-span-6">
-                <p className="type-subhead max-w-md text-white">
-                  <SiteText textKey="AboutPage.4" />
-                </p>
-                <ul className="mt-8 space-y-3">
+                {missionLead ? (
+                  <p className="type-subhead max-w-md text-white">{missionLead}</p>
+                ) : null}
+                <ul className={`${missionLead ? 'mt-8' : ''} space-y-3`}>
                   {missionItems.map((item, index) => {
                     const isOpen = open === index
                     return (
@@ -179,8 +181,8 @@ export function AboutPage() {
                         key={`${item.title}-${index}`}
                         className={`group overflow-hidden rounded-[1.25rem] border transition-colors duration-300 sm:rounded-[1.5rem] ${
                           isOpen
-                            ? 'border-[#efeae3] bg-[#efeae3]'
-                            : 'border-white/12 bg-white/[0.03] hover:border-[#efeae3] hover:bg-[#efeae3]'
+                            ? 'border-white bg-white'
+                            : 'border-white/12 bg-white/[0.03] hover:border-white hover:bg-white'
                         }`}
                       >
                         {item.title.trim() ? (
@@ -203,7 +205,7 @@ export function AboutPage() {
                               aria-hidden
                               className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm ${
                                 isOpen
-                                  ? 'bg-[#2c241c] text-[#efeae3]'
+                                  ? 'bg-[#2c241c] text-white'
                                   : 'border border-white/25 text-white/70'
                               }`}
                             >
@@ -220,7 +222,7 @@ export function AboutPage() {
                             <div className="overflow-hidden">
                               <p
                                 className={`type-lead px-5 pb-5 sm:px-6 ${
-                                  isOpen ? 'text-[#2c241c]/60' : 'text-white/50'
+                                  isOpen ? 'text-[#2c241c]/70' : 'text-white/75'
                                 }`}
                               >
                                 {item.text}
@@ -255,46 +257,50 @@ export function AboutPage() {
 
         {site.teamVisible !== false ? (
           <>
-            <div className="mx-auto mt-20 max-w-3xl text-center sm:mt-24">
+            <div className="mx-auto mt-12 max-w-3xl text-center sm:mt-16">
               <SectionKicker>
                 <SiteText textKey="AboutPage.5" />
               </SectionKicker>
               <h2 className="type-headline mt-6 text-white">
                 <SiteText textKey="AboutPage.6" />
-                <br />
-                <SiteText textKey="AboutPage.7" />
+                {teamTitleTail ? (
+                  <>
+                    <br />
+                    <SiteText textKey="AboutPage.7" />
+                  </>
+                ) : null}
               </h2>
               <p className="type-lead mx-auto mt-5 max-w-lg text-white/55">
-                {team.length ? (
+                {waiting ? (
+                  <span role="status">Team laden</span>
+                ) : team.length ? (
                   <SiteText textKey="AboutPage.teamIntroWithTeam" />
                 ) : (
                   <SiteText textKey="AboutPage.teamIntroEmpty" />
                 )}
               </p>
             </div>
-            {team.length ? (
+            {waiting ? null : team.length ? (
               <>
                 <div className="mt-14">
                   <TeamSection members={team} />
                 </div>
                 <div className="mt-10 text-center">
-                  <Link to="/team" className="type-ui text-white/50 hover:text-white">
+                  <Link to="/team" className="type-ui text-white/80 hover:text-white">
                     <SiteText textKey="AboutPage.8" />
                   </Link>
                 </div>
               </>
             ) : (
               <div className="mt-10 text-center">
-                <BookButton surface="dark">
-                  <SiteText textKey="AboutPage.9" />
-                </BookButton>
+                <Link to="/team" className="type-ui text-white/80 hover:text-white">
+                  <SiteText textKey="AboutPage.8" />
+                </Link>
               </div>
             )}
           </>
         ) : null}
       </PageFrame>
-
-      <Testimonials />
 
       <PageFrame>
         <div className="panel-cta">

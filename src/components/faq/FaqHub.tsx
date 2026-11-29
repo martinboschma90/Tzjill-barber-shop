@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { FaqCategory, FaqItem } from '@/cms/content'
 
 type FaqHubProps = {
@@ -59,26 +59,16 @@ function FaqAccordionItem({
 
 /** Tabbed FAQ hub — one category visible at a time. */
 export function FaqHub({ title, intro, categories }: FaqHubProps) {
-  const tabs = useMemo(() => visibleCategories(categories), [categories])
-  const [activeId, setActiveId] = useState(tabs[0]?.id ?? '')
+  const items = useMemo(
+    () => visibleCategories(categories).flatMap((category) => category.items),
+    [categories],
+  )
   const [openId, setOpenId] = useState<string | null>(null)
 
-  useEffect(() => {
-    if (!tabs.some((tab) => tab.id === activeId)) {
-      setActiveId(tabs[0]?.id ?? '')
-    }
-  }, [tabs, activeId])
-
-  useEffect(() => {
-    setOpenId(null)
-  }, [activeId])
-
-  const active = tabs.find((tab) => tab.id === activeId) ?? tabs[0]
-
-  if (!active) {
+  if (!items.length) {
     return (
       <p className="type-body text-sm text-ink/40">
-        No FAQ content is available right now.
+        Er staan nog geen vragen.
       </p>
     )
   }
@@ -96,54 +86,17 @@ export function FaqHub({ title, intro, categories }: FaqHubProps) {
         </header>
       ) : null}
 
-      <div
-        role="tablist"
-        aria-label="FAQ categories"
-        className="mb-8 flex flex-wrap gap-2.5"
-      >
-        {tabs.map((tab) => {
-          const selected = tab.id === active.id
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              id={`faq-tab-${tab.id}`}
-              aria-controls={`faq-panel-${tab.id}`}
-              onClick={() => setActiveId(tab.id)}
-              className={`type-ui rounded-full px-5 py-2.5 text-xs transition-colors ${
-                selected
-                  ? 'border border-accent bg-accent text-[#f5f5f5]'
-                  : 'border border-ink/80 bg-transparent text-ink hover:border-accent hover:bg-accent/15 hover:text-ink'
-              }`}
-            >
-              {tab.title}
-            </button>
-          )
-        })}
-      </div>
-
-      <div
-        role="tabpanel"
-        id={`faq-panel-${active.id}`}
-        aria-labelledby={`faq-tab-${active.id}`}
-      >
-        <h2 className="type-headline mb-3 text-[clamp(1.2rem,2.2vw,1.5rem)] text-ink">
-          {active.title}
-        </h2>
-        <div className="border-t border-ink/10">
-          {active.items.map((item) => (
-            <FaqAccordionItem
-              key={item.id}
-              item={item}
-              open={openId === item.id}
-              onToggle={() =>
-                setOpenId((current) => (current === item.id ? null : item.id))
-              }
-            />
-          ))}
-        </div>
+      <div className="border-t border-ink/10">
+        {items.map((item) => (
+          <FaqAccordionItem
+            key={item.id}
+            item={item}
+            open={openId === item.id}
+            onToggle={() =>
+              setOpenId((current) => (current === item.id ? null : item.id))
+            }
+          />
+        ))}
       </div>
     </div>
   )

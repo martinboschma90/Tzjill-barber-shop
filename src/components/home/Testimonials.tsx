@@ -10,7 +10,7 @@ const cardClass =
 function ReviewStars({ stars }: { stars: number }) {
   const count = Math.min(5, Math.max(1, stars || 5))
   return (
-    <p className="type-label tracking-wide text-[#2c241c]/55" aria-label={`${count} van 5 sterren`}>
+    <p className="type-label tracking-wide text-[#2c241c]/75" aria-label={`${count} van 5 sterren`}>
       <span aria-hidden>{'★'.repeat(count)}</span>
       <span className="text-[#2c241c]/25" aria-hidden>
         {'☆'.repeat(5 - count)}
@@ -71,7 +71,7 @@ export function Testimonials() {
                 {site.reviewsTitle}
               </h2>
             </Reveal>
-            <p className="type-lead mx-auto mt-5 max-w-lg text-white/55">
+            <p className="type-lead mx-auto mt-5 max-w-lg text-white/75">
               {site.reviewsIntro}
             </p>
           </div>

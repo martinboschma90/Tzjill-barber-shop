@@ -319,7 +319,7 @@ export function createDefaultSiteContent(): SiteContent {
     fullName: defaultSite.fullName,
     tagline: defaultSite.tagline,
     homeHeroTitle: "A man’s\nworld.",
-    homeHeroSubtitle: "Trendy haircuts. Hot towel straight razor. Elke coupe op maat.",
+    homeHeroSubtitle: 'Trendy haircuts. Hot towel straight razor.',
     openingHours: openingHours.map((row) => ({ ...row })),
     homeHeroVisible: true,
     homeHeroImageUrl: HERO_POSTER,
@@ -329,8 +329,7 @@ export function createDefaultSiteContent(): SiteContent {
     contactFormVisible: true,
     newsletterVisible: true,
     promoSignupVisible: true,
-    contactIntro:
-      'Afspraak, vragen of collab. Voorstreek 18.',
+    contactIntro: 'Afspraak, vragen of collab.',
     contactHeroImageUrl: '',
     contact: defaultSite.contact.map((item) => ({ ...item })),
     legal: {
@@ -373,7 +372,7 @@ export function createDefaultSiteContent(): SiteContent {
     collabs: cloneCollabs(),
     welcomeKicker: 'Studio',
     welcomeTitle: 'Elke coupe\nis maatwerk.',
-    welcomeText: 'Knippen, scheren, baard. Voorstreek, Leeuwarden. A man’s world.',
+    welcomeText: 'Knippen, scheren, baard. Voorstreek, Leeuwarden.',
     welcomeImageUrl: feed.dsc00030,
     treatmentsKicker: 'Behandelingen',
     treatmentsTitle: 'Alles wat je\nin de stoel nodig hebt',

@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useCms } from '@/cms/CmsContext'
+import { useIsCmsPreview } from '@/cms/previews/PreviewMode'
 import { siteText, type TextDefaultKey } from '@/cms/siteText'
 import { BookButton } from '@/components/booking/BookButton'
 import { BookingWell } from '@/components/booking/BookingWell'
@@ -13,6 +14,7 @@ import {
   type BookableTreatment,
 } from '@/data/salonhubCatalog'
 import { PHONE_TEL } from '@/data/site'
+import { CANCELLATION_NOTICE } from '@/lib/cancellationNotice'
 import {
   bookAppointment,
   loadDates,
@@ -93,8 +95,8 @@ function ChoiceRow({
   leading?: ReactNode
   onClick: () => void
 }) {
-  const titleColor = active ? 'text-[#2c241c]' : 'text-[#f6f3ee] group-hover:text-[#2c241c]'
-  const metaColor = active ? 'text-[#2c241c]/55' : 'text-white/65 group-hover:text-[#2c241c]/55'
+  const titleColor = active ? 'text-[#2c241c]' : 'text-white group-hover:text-[#2c241c]'
+  const metaColor = active ? 'text-[#2c241c]/75' : 'text-white/70 group-hover:text-[#2c241c]/75'
   const asideColor = active ? 'text-[#2c241c]/75' : 'text-white/65 group-hover:text-[#2c241c]/75'
   const rule = active ? 'border-[#2c241c]/25' : 'border-white/20 group-hover:border-[#2c241c]/25'
   return (
@@ -103,10 +105,10 @@ function ChoiceRow({
       aria-pressed={active}
       aria-label={[title, meta, aside].filter(Boolean).join(' ')}
       onClick={onClick}
-      className={`group flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left sm:gap-4 sm:px-4 sm:py-3.5 ${
+      className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left sm:gap-4 sm:px-4 sm:py-3 ${
         active
-          ? 'bg-[#efeae3] text-[#2c241c]'
-          : 'text-[#f6f3ee] hover:bg-[#efeae3] hover:text-[#2c241c]'
+          ? 'bg-white text-[#2c241c]'
+          : 'text-white hover:bg-white hover:text-[#2c241c]'
       }`}
     >
       {leading}
@@ -219,6 +221,7 @@ function cmsBarber(name: string, team: { name: string; imageUrl: string }[]) {
 
 export function BookingFlow({ compact = false }: BookingFlowProps) {
   const { content } = useCms()
+  const preview = useIsCmsPreview()
   const reduceMotion = useReducedMotion()
   const sessionRef = useRef(crypto.randomUUID())
   const submitting = useRef(false)
@@ -265,6 +268,41 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
     0,
     STEPS.findIndex((item) => item.id === (step === 'verify' || step === 'success' ? 'details' : step)),
   )
+  const timesAnchor = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (step !== 'date' || !date) return
+    const node = timesAnchor.current
+    if (!node) return
+    const frame = window.requestAnimationFrame(() => {
+      const marked = node.closest('[data-booking-scroll]')
+      const overflow =
+        marked instanceof HTMLElement && /(auto|scroll)/.test(getComputedStyle(marked).overflowY)
+          ? marked
+          : null
+      const viewTop = overflow ? overflow.getBoundingClientRect().top : 0
+      const viewBottom = overflow ? overflow.getBoundingClientRect().bottom : window.innerHeight
+      const rect = node.getBoundingClientRect()
+      if (!rect.height) return
+      if (rect.top >= viewTop + 8 && rect.top <= viewBottom - 88) return
+      const reduce =
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const behavior = reduce ? 'auto' : 'smooth'
+      if (overflow) {
+        overflow.scrollTo({
+          top: Math.max(0, overflow.scrollTop + rect.top - viewTop - 8),
+          behavior,
+        })
+        return
+      }
+      window.scrollTo({
+        top: Math.max(0, window.scrollY + rect.top - 112),
+        behavior,
+      })
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [step, date, times.length])
 
   useEffect(() => {
     let cancelled = false
@@ -300,7 +338,7 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
   }
 
   async function continueFromTreatment() {
-    if (!selected) return
+    if (!selected || usingFallback) return
     const request = ++flowRequest.current
     setEmployee(null)
     setDate('')
@@ -398,15 +436,34 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
     setStep('details')
   }
 
+  function startOver() {
+    flowRequest.current += 1
+    timesRequest.current += 1
+    submitting.current = false
+    sessionRef.current = crypto.randomUUID()
+    employeePrefetch.current = null
+    setStep('treatment')
+    setBusy(false)
+    setError('')
+    setEmployee(null)
+    setDate('')
+    setTime('')
+    setDates([])
+    setTimes([])
+    setEmployees([])
+    setAppointmentId('')
+    setCode('')
+  }
+
   async function confirm() {
-    if (submitting.current || !selected || !employee || !date || !time) return
+    if (preview || submitting.current || !selected || !employee || !date || !time) return
     submitting.current = true
     setBusy(true)
     setError('')
     try {
       const result = await bookAppointment(sessionRef.current, {
         treatmentId: selected.id,
-        treatmentName: selected.name,
+        treatmentName: selected.bookingName || selected.name,
         minutes: selected.minutes,
         employeeId: employee.id,
         employeeName: employee.name,
@@ -488,8 +545,8 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
 
   return (
     <div
-      className={`min-h-0 min-w-0 flex-1 bg-[#1c1b19] text-[#f6f3ee] ${
-        compact ? 'flex flex-col overflow-hidden' : 'flex flex-col'
+      className={`min-h-0 min-w-0 flex-1 bg-[#1c1b19] text-white ${
+        compact ? 'booking-compact flex flex-col overflow-hidden' : 'flex flex-col'
       }`}
     >
       <div
@@ -500,7 +557,7 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
         <div
           className={
             compact
-              ? 'shrink-0 px-5 pb-2 pt-1'
+              ? 'shrink-0 px-4 pb-1.5 pt-0.5 sm:px-5'
               : 'sticky top-[6.25rem] z-20 bg-[#1c1b19] px-4 pb-3 pt-4 sm:top-[6.75rem] sm:px-8 sm:pt-8'
           }
         >
@@ -509,50 +566,56 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
               <button
                 type="button"
                 onClick={back}
-                className="type-ui shrink-0 text-[#f6f3ee]/75 hover:text-[#f6f3ee]"
+                className="type-ui shrink-0 text-white/75 hover:text-white"
               >
                 ← Terug
               </button>
             ) : null}
             {step === 'success' || step === 'verify' ? (
-              <p className="type-label text-[#f6f3ee]/65">Tzjill · Leeuwarden</p>
+              <p className="type-label text-white/75">Tzjill · Leeuwarden</p>
             ) : (
-              <ol
-                aria-label="Stappen"
-                className="ml-auto flex min-w-0 flex-nowrap items-center justify-end gap-x-2 sm:gap-x-3"
-              >
-                {STEPS.map((item, index) => {
-                  const state =
-                    index === stepIndex ? 'current' : index < stepIndex ? 'done' : 'upcoming'
-                  return (
-                    <li
-                      key={item.id}
-                      aria-current={state === 'current' ? 'step' : undefined}
-                      className={`type-label whitespace-nowrap ${
-                        state === 'current'
-                          ? 'text-[#f6f3ee]'
-                          : state === 'done'
-                            ? 'text-[#f6f3ee]/55'
-                            : 'text-[#f6f3ee]/65'
-                      }`}
-                    >
-                      <span className="tabular-nums">{String(index + 1).padStart(2, '0')}</span>
-                      <span className="max-sm:sr-only sm:ml-1.5">{item.label}</span>
-                    </li>
-                  )
-                })}
-              </ol>
+              <>
+                <p className="ml-auto min-w-0 text-right text-[0.8125rem] font-medium leading-snug text-white sm:hidden">
+                  Stap {stepIndex + 1} van {STEPS.length} · {STEPS[stepIndex]?.label}
+                </p>
+                <ol
+                  aria-label="Stappen"
+                  className="ml-auto hidden min-w-0 flex-nowrap items-center justify-end gap-x-3 sm:flex"
+                >
+                  {STEPS.map((item, index) => {
+                    const state =
+                      index === stepIndex ? 'current' : index < stepIndex ? 'done' : 'upcoming'
+                    return (
+                      <li
+                        key={item.id}
+                        aria-current={state === 'current' ? 'step' : undefined}
+                        className={`type-label whitespace-nowrap ${
+                          state === 'current'
+                            ? 'text-white'
+                            : state === 'done'
+                              ? 'text-white/70'
+                              : 'text-white/55'
+                        }`}
+                      >
+                        <span className="tabular-nums">{String(index + 1).padStart(2, '0')}</span>
+                        <span className="ml-1.5">{item.label}</span>
+                      </li>
+                    )
+                  })}
+                </ol>
+              </>
             )}
           </div>
         </div>
 
         <div
+          data-booking-scroll
           className={
             compact
-              ? `min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 ${
+              ? `min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 sm:px-5 ${
                   step === 'date'
                     ? 'pb-[max(2.25rem,calc(1.75rem+env(safe-area-inset-bottom,0px)))]'
-                    : 'pb-6'
+                    : 'pb-5'
                 }`
               : `px-4 sm:px-8 ${
                   showConfirm
@@ -569,16 +632,16 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
             exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
             transition={{ duration: reduceMotion ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }}
           >
-        <header className="mt-2">
+        <header className={compact ? 'mt-1' : 'mt-2'}>
           <h1
             className={`type-headline uppercase ${
-              compact ? 'text-[clamp(1.85rem,8vw,2.6rem)]' : ''
+              compact ? 'text-[clamp(1.35rem,4.6vw,1.7rem)]' : ''
             }`}
           >
             {title}
           </h1>
           {step === 'treatment' ? (
-            <p className="type-lead mt-4 max-w-md text-white/55">
+            <p className={`type-lead max-w-md text-white/75 ${compact ? 'mt-2.5' : 'mt-4'}`}>
               {customIntro && customIntro !== STALE_BOOKING_INTRO ? (
                 customIntro
               ) : (
@@ -592,24 +655,30 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
                 </>
               )}
             </p>
-          ) : summary ? (
-            <p className="mt-3 text-[13px] text-white/55">{summary}</p>
+          ) : step !== 'details' && summary ? (
+            <p className="mt-3 text-[13px] text-white/75">{summary}</p>
           ) : null}
         </header>
 
         {error ? (
-          <p role="alert" className="mt-5 max-w-lg text-[13px] leading-relaxed text-[#f6f3ee]/70">
+          <p role="alert" className="mt-5 max-w-lg text-[13px] leading-relaxed text-white/70">
             {error}
           </p>
         ) : null}
         {usingFallback && step === 'treatment' ? (
-          <p className="mt-5 text-[13px] text-[#f6f3ee]/45">Prijzen van de laatst bekende lijst.</p>
+          <p role="alert" className="mt-5 max-w-lg text-[13px] leading-relaxed text-white/70">
+            De agenda is nu niet bereikbaar. Deze prijzen zijn van de laatst bekende lijst. Bel{' '}
+            <a href={`tel:${phoneTel(phone)}`} className="text-white/80 hover:text-white">
+              {phone}
+            </a>{' '}
+            om te boeken.
+          </p>
         ) : null}
 
         {step === 'treatment' ? (
           <>
             {audiences.length > 1 ? (
-              <div className="mt-6 inline-flex rounded-full bg-white/[0.06] p-1" role="tablist">
+              <div className={`${compact ? 'mt-4' : 'mt-6'} inline-flex rounded-full bg-white/[0.06] p-1`} role="tablist">
                 {audiences.map((item) => {
                   const active = item.id === (audience?.id || '')
                   return (
@@ -619,9 +688,11 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
                       role="tab"
                       aria-selected={active}
                       onClick={() => setAudienceId(item.id)}
-                      className={`type-ui rounded-full border px-4 py-2 transition-colors ${
+                      className={`type-ui rounded-full border transition-colors ${
+                        compact ? 'px-3 py-1.5' : 'px-4 py-2'
+                      } ${
                         active
-                          ? 'border-[#efeae3] bg-[#efeae3] text-[#2c241c]'
+                          ? 'border-white bg-white text-[#2c241c]'
                           : 'border-white/20 text-white/65 hover:border-white hover:text-white'
                       }`}
                     >
@@ -631,7 +702,7 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
                 })}
               </div>
             ) : null}
-            <div className="mt-7 space-y-8">
+            <div className={compact ? 'mt-5 space-y-5' : 'mt-7 space-y-8'}>
               {loading ? <p className="sr-only" role="status">Actuele behandelingen laden</p> : null}
               {audience?.sections.map((section) => (
                 <section key={section.label}>
@@ -657,17 +728,14 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
                 </section>
               ))}
             </div>
-            <p className="mt-6 text-[12.5px] leading-relaxed text-[#f6f3ee]/65">
-              <span className="font-medium uppercase tracking-[0.12em] text-[#f6f3ee]/70">
-                No-show €20.
-              </span>{' '}
-              Binnen 2 uur afzeggen of niet komen.
+            <p className="mt-6 text-[12.5px] leading-relaxed text-white/65">
+              {CANCELLATION_NOTICE}
             </p>
             {compact ? null : (
               <BookButton
                 openWidget={false}
                 surface="dark"
-                disabled={loading || !selected || busy}
+                disabled={loading || usingFallback || !selected || busy}
                 onClick={() => void continueFromTreatment()}
                 className="mt-6 w-full sm:w-auto"
               >
@@ -733,10 +801,10 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
             {dates.length ? (
               <div className="mt-7 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_13.5rem]">
                 <DateAgenda dates={dates} value={date} onSelect={(iso) => void pickDate(iso)} />
-                <div className="min-w-0">
-                  <p className="type-label text-white/65">Tijd</p>
+                <div ref={timesAnchor} className="min-w-0">
+                  <p className="type-label text-white/80">Tijd</p>
                   {!date ? (
-                    <p className="mt-3 text-[13px] leading-relaxed text-white/55">
+                    <p className="mt-3 text-[13px] leading-relaxed text-white/75">
                       Kies eerst een dag in de agenda.
                     </p>
                   ) : null}
@@ -756,8 +824,8 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
                             onClick={() => pickTime(slot)}
                             className={`type-ui min-w-[4.5rem] rounded-full border px-4 py-3 ${
                               selectedSlot
-                                ? 'border-[#efeae3] bg-[#efeae3] text-[#2c241c]'
-                                : 'border-white/75 bg-white/5 text-white hover:border-[#efeae3] hover:bg-[#efeae3] hover:text-[#2c241c]'
+                                ? 'border-white bg-white text-[#2c241c]'
+                                : 'border-white/75 bg-white/5 text-white hover:border-white hover:bg-white hover:text-[#2c241c]'
                             }`}
                           >
                             {formatTime(slot)}
@@ -793,15 +861,27 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
             }}
           >
             <BookingWell>
-              <p className="type-lead py-3 text-white">{selected.name}</p>
-              <p className="pb-4 text-[13px] leading-relaxed text-white/55">
-                {selected.displayMinutes ? `${selected.displayMinutes} min · ` : ''}
-                {selected.priceLabel}
-                <br />
-                {barberName(employee)} · {formatDay(date)} · {formatTime(time)}
-              </p>
-              <p className="pb-3 text-[12.5px] leading-relaxed text-white/65">
-                No-show €20 als je niet komt of binnen 2 uur afzegt.
+              <dl className="grid gap-2 py-3 text-[13px]">
+                {(
+                  [
+                    ['Behandeling', selected.name],
+                    ['Kapper', barberName(employee)],
+                    ['Datum', formatDay(date)],
+                    ['Tijd', formatTime(time)],
+                    ['Duur', selected.displayMinutes ? `${selected.displayMinutes} min` : ''],
+                    ['Prijs', selected.priceLabel],
+                  ] as const
+                )
+                  .filter(([, value]) => value.trim())
+                  .map(([label, value]) => (
+                    <div key={label} className="flex items-baseline justify-between gap-4">
+                      <dt className="text-white/75">{label}</dt>
+                      <dd className="text-right text-white">{value}</dd>
+                    </div>
+                  ))}
+              </dl>
+              <p className="pb-3 text-[13px] leading-relaxed text-white/75">
+                {CANCELLATION_NOTICE}
               </p>
             </BookingWell>
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
@@ -834,6 +914,12 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
                 onChange={(telephone) => setCustomer((current) => ({ ...current, telephone }))}
               />
             </div>
+            <p className="mt-4 text-[13px] leading-relaxed text-white/75">
+              Je naam, e-mailadres en telefoonnummer gebruiken we om deze afspraak te maken en te bevestigen.{' '}
+              <a href="/privacy" className="underline hover:text-white">
+                Privacy
+              </a>
+            </p>
           </form>
         ) : null}
 
@@ -845,7 +931,7 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
               void submitCode()
             }}
           >
-            <p className="type-lead text-[#f6f3ee]/60">
+            <p className="type-lead text-white/60">
               We hebben een code van 4 cijfers gemaild. Vul die hier in om de afspraak vast te zetten.
             </p>
             <input
@@ -854,7 +940,7 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
               maxLength={4}
               value={code}
               onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 4))}
-              className="type-headline mt-6 w-full rounded-2xl border border-white/15 bg-transparent px-4 py-4 text-center tracking-[0.4em] text-[#f6f3ee] outline-none focus:border-[#f6f3ee]"
+              className="type-headline mt-6 w-full rounded-2xl border border-white/15 bg-transparent px-4 py-4 text-center tracking-[0.4em] text-white outline-none focus:border-white"
               aria-label="Bevestigingscode"
             />
             <BookButton
@@ -872,17 +958,25 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
 
         {step === 'success' && selected ? (
           <div className="mt-7 max-w-lg">
-            <p className="type-lead text-[#f6f3ee]/70">
+            <p className="type-lead text-white/70">
               {selected.name} bij {barberName(employee)}, {formatDay(date)} om {formatTime(time)}. Je krijgt
               een mail ter bevestiging.
             </p>
-            <p className="mt-4 text-[13px] text-[#f6f3ee]/45">
+            <p className="mt-4 text-[13px] text-white/45">
               Wijzigen of afzeggen kan via die mail, of bel{' '}
-              <a href={`tel:${phoneTel(phone)}`} className="text-[#f6f3ee]/75">
+              <a href={`tel:${phoneTel(phone)}`} className="text-white/75">
                 {phone}
               </a>
               .
             </p>
+            <BookButton
+              openWidget={false}
+              surface="dark"
+              onClick={startOver}
+              className="mt-6 w-full sm:w-auto"
+            >
+              Nieuwe afspraak
+            </BookButton>
           </div>
         ) : null}
           </motion.div>
@@ -890,13 +984,13 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
         </div>
 
         {step === 'treatment' && compact ? (
-          <div className="shrink-0 px-5 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]">
+          <div className="shrink-0 px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:px-5">
             <BookButton
               openWidget={false}
               surface="dark"
-              disabled={loading || !selected || busy}
+              disabled={loading || usingFallback || !selected || busy}
               onClick={() => void continueFromTreatment()}
-              className="w-full sm:w-auto"
+              className="min-h-9 w-full px-5 py-2 sm:w-auto"
             >
               {busy ? 'Bezig…' : 'Kies een kapper'}
             </BookButton>
@@ -904,13 +998,13 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
         ) : null}
 
         {step === 'employee' && compact && employees.length ? (
-          <div className="shrink-0 px-5 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]">
+          <div className="shrink-0 px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:px-5">
             <BookButton
               openWidget={false}
               surface="dark"
               disabled={!employee || busy}
               onClick={() => void continueFromEmployee()}
-              className="w-full sm:w-auto"
+              className="min-h-9 w-full px-5 py-2 sm:w-auto"
             >
               {busy ? 'Bezig…' : 'Kies dag en tijd'}
             </BookButton>
@@ -918,13 +1012,13 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
         ) : null}
 
         {step === 'date' && compact && dates.length ? (
-          <div className="shrink-0 px-5 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]">
+          <div className="shrink-0 px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:px-5">
             <BookButton
               openWidget={false}
               surface="dark"
               disabled={!date || !time || busy}
               onClick={continueFromSchedule}
-              className="w-full sm:w-auto"
+              className="min-h-9 w-full px-5 py-2 sm:w-auto"
             >
               {busy ? 'Bezig…' : 'Verder'}
             </BookButton>
@@ -935,7 +1029,7 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
           <div
             className={
               compact
-                ? 'shrink-0 px-5 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]'
+                ? 'shrink-0 px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:px-5'
                 : 'pointer-events-none fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:px-8'
             }
           >
@@ -952,7 +1046,7 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
                 openWidget={false}
                 surface="dark"
                 disabled={busy}
-                className="w-full sm:w-auto"
+                className={compact ? 'min-h-9 w-full px-5 py-2 sm:w-auto' : 'w-full sm:w-auto'}
               >
                 {busy ? 'Bezig…' : 'Afspraak bevestigen'}
               </BookButton>
@@ -982,8 +1076,8 @@ function BarberAvatar({
       <span
         className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full border ${
           active
-            ? 'border-[#2c241c]/20 bg-[#2c241c] text-[#efeae3]'
-            : 'border-white/15 bg-white/[0.06] text-[#f6f3ee] group-hover:border-[#2c241c]/20 group-hover:bg-[#2c241c] group-hover:text-[#efeae3]'
+            ? 'border-[#2c241c]/20 bg-[#2c241c] text-white'
+            : 'border-white/15 bg-white/[0.06] text-white group-hover:border-[#2c241c]/20 group-hover:bg-[#2c241c] group-hover:text-white'
         }`}
       >
         <AnyBarberIcon />
@@ -1018,7 +1112,7 @@ function BarberAvatar({
   return (
     <span
       className={`type-ui flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${
-        active ? 'bg-[#2c241c] text-[#efeae3]' : 'bg-[#efeae3] text-[#2c241c] group-hover:bg-[#2c241c] group-hover:text-[#efeae3]'
+        active ? 'bg-[#2c241c] text-white' : 'bg-white text-[#2c241c] group-hover:bg-[#2c241c] group-hover:text-white'
       }`}
       aria-hidden
     >
@@ -1055,14 +1149,14 @@ function Field({
 }) {
   return (
     <label className={`block ${className}`}>
-      <span className="type-label text-white/65">{label}</span>
+      <span className="text-[0.8125rem] font-medium tracking-normal text-white/85 normal-case">{label}</span>
       <input
         type={type}
         value={value}
         autoComplete={autoComplete}
         required={label !== 'Achternaam'}
         onChange={(event) => onChange(event.target.value)}
-        className="mt-2 w-full rounded-full border border-white/20 bg-transparent px-4 py-3 text-[15px] text-white outline-none focus:border-[#efeae3]"
+        className="mt-2 w-full rounded-full border border-white/25 bg-transparent px-4 py-3 text-[15px] text-white focus:border-white"
       />
     </label>
   )

@@ -194,7 +194,7 @@ export function CollabsCarousel({ items }: CollabsCarouselProps) {
                 onClick={() => scrollTo(index)}
                 className={`h-1.5 rounded-full transition-[width,background-color] duration-300 ${
                   index === active
-                    ? 'w-7 bg-[#efeae3]'
+                    ? 'w-7 bg-white'
                     : 'w-1.5 bg-white/25 hover:bg-white/50'
                 }`}
               />

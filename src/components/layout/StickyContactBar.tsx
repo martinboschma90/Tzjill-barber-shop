@@ -101,17 +101,17 @@ export function StickyContactBar({ hidden = false }: StickyContactBarProps) {
         <button
           type="button"
           onClick={() => openSalonhub()}
-          className="type-ui min-h-11 border-r border-white/10 text-[#f6f3ee]"
+          className="type-ui min-h-11 border-r border-white/10 text-white"
         ><SiteText textKey="StickyContactBar.1" /></button>
         {content.site.phoneNumber.trim() ? (
           <a
             href={phoneHref(content.site.phoneNumber.trim())}
-            className="type-ui flex min-h-11 items-center justify-center text-[#f6f3ee]"
+            className="type-ui flex min-h-11 items-center justify-center text-white"
           >
             <SiteText textKey="StickyContactBar.2" />
           </a>
         ) : (
-          <span className="type-ui flex min-h-11 items-center justify-center text-[#f6f3ee]/40">
+          <span className="type-ui flex min-h-11 items-center justify-center text-white/40">
             <SiteText textKey="StickyContactBar.2" />
           </span>
         )}

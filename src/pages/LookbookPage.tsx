@@ -1,10 +1,10 @@
 import { SiteText } from '@/cms/SiteText'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { AppShell } from '@/components/layout/AppShell'
 import { PageFrame } from '@/components/layout/PageFrame'
 import { PageIntro } from '@/components/layout/PageIntro'
 import {
-  lookbookFilters,
+  lookbookFiltersWithResults,
   type LookbookFilterId,
 } from '@/data/lookbook'
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from '@/data/site'
@@ -22,6 +22,14 @@ export function LookbookPage() {
       ? content.site.lookbookImages
       : cloneLookbook()
   const [filter, setFilter] = useState<LookbookFilterId>('all')
+  const filters = useMemo(
+    () => lookbookFiltersWithResults(lookbookImages),
+    [lookbookImages],
+  )
+
+  useEffect(() => {
+    if (!filters.some((item) => item.id === filter)) setFilter('all')
+  }, [filter, filters])
 
   const images = useMemo(() => {
     if (filter === 'all') return lookbookImages
@@ -41,7 +49,7 @@ export function LookbookPage() {
           intro={<SiteText textKey="LookbookPage.intro" />}
         />
         <div className="mt-10 flex flex-wrap items-center gap-3">
-          {lookbookFilters.map((item) => {
+          {filters.map((item) => {
             const active = filter === item.id
             return (
               <button
@@ -71,7 +79,7 @@ export function LookbookPage() {
           </PillButton>
         </div>
         {images.length === 0 ? (
-          <p className="type-lead mt-16 max-w-sm text-white/50"><SiteText textKey="LookbookPage.3" /></p>
+          <p className="type-lead mt-16 max-w-sm text-white/75"><SiteText textKey="LookbookPage.3" /></p>
         ) : (
           <ul className="mt-16 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {images.map((image, index) => (
@@ -85,7 +93,7 @@ export function LookbookPage() {
                     loading="lazy"
                   />
                 </figure>
-                <p className="type-lead mt-3 text-white/45">{image.alt}</p>
+                <p className="type-lead mt-3 text-white/75">{image.alt}</p>
                 </Reveal>
               </li>
             ))}
