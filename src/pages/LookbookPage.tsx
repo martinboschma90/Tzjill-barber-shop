@@ -93,7 +93,7 @@ export function LookbookPage() {
                     loading="lazy"
                   />
                 </figure>
-                <p className="type-lead mt-3 text-white/45">{image.alt}</p>
+                <p className="type-lead mt-3 text-white/75">{image.alt}</p>
                 </Reveal>
               </li>
             ))}

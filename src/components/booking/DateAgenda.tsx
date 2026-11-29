@@ -135,10 +135,10 @@ export function DateAgenda({ dates, value, onSelect }: DateAgendaProps) {
         {value ? (
           <>
             <p className="type-lead capitalize text-[#f6f3ee]">{longDay(value)}</p>
-            <p className="mt-1 text-[13px] leading-relaxed text-white/50">Kies een tijd voor deze dag.</p>
+            <p className="mt-1 text-[13px] leading-relaxed text-white/75">Kies een tijd voor deze dag.</p>
           </>
         ) : (
-          <p className="text-[13px] leading-relaxed text-white/50">
+          <p className="text-[13px] leading-relaxed text-white/75">
             Kies een vrije dag. Alleen dagen met plek in de agenda zijn aanklikbaar.
           </p>
         )}

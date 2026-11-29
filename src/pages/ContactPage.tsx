@@ -81,14 +81,14 @@ export function ContactPage() {
                   key={row.day}
                   className="flex items-baseline gap-3 border-b border-white/10 py-2 first:border-t first:border-white/10"
                 >
-                  <span className="type-body text-[0.9rem] text-white/55">
+                  <span className="type-body text-[0.9rem] text-white/80">
                     {row.day}
                   </span>
                   <span
                     className="min-w-4 flex-1 border-b border-dotted border-white/20"
                     aria-hidden
                   />
-                  <span className="type-ui shrink-0 text-[0.65rem] text-white/70">
+                  <span className="type-ui shrink-0 text-[0.75rem] text-white/85">
                     {row.time}
                   </span>
                 </li>
@@ -114,7 +114,7 @@ export function ContactPage() {
 
           <section>
             <h2 className="type-subhead text-white"><SiteText textKey="ContactPage.7" /></h2>
-            <p className="type-body mt-3 max-w-sm text-white/50"><SiteText textKey="ContactPage.8" /></p>
+            <p className="type-body mt-3 max-w-sm text-white/75"><SiteText textKey="ContactPage.8" /></p>
             <div className="mt-6">
               <ContactForm />
             </div>

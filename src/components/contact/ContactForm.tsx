@@ -65,7 +65,7 @@ export function ContactForm() {
         />
       </label>
       <label className="block" htmlFor="contact-name">
-        <span className="type-label text-white/65">
+        <span className="text-[0.8125rem] font-medium tracking-normal text-white/85 normal-case">
           <SiteText textKey="ContactForm.name" />
         </span>
         <input
@@ -80,7 +80,7 @@ export function ContactForm() {
         />
       </label>
       <label className="block" htmlFor="contact-email">
-        <span className="type-label text-white/65">
+        <span className="text-[0.8125rem] font-medium tracking-normal text-white/85 normal-case">
           <SiteText textKey="ContactForm.email" />
         </span>
         <input
@@ -96,7 +96,7 @@ export function ContactForm() {
         />
       </label>
       <label className="block" htmlFor="contact-phone">
-        <span className="type-label text-white/65">
+        <span className="text-[0.8125rem] font-medium tracking-normal text-white/85 normal-case">
           <SiteText textKey="ContactForm.phone" />
         </span>
         <input
@@ -110,7 +110,7 @@ export function ContactForm() {
         />
       </label>
       <label className="block" htmlFor="contact-message">
-        <span className="type-label text-white/65">
+        <span className="text-[0.8125rem] font-medium tracking-normal text-white/85 normal-case">
           <SiteText textKey="ContactForm.message" />
         </span>
         <textarea

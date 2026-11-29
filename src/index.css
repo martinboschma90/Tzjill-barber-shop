@@ -154,7 +154,7 @@
 
 @layer utilities {
   .section-y {
-    @apply py-20 sm:py-24;
+    @apply py-12 sm:py-16 lg:py-20;
   }
 
   .content-wrap {
@@ -325,7 +325,7 @@
   }
 
   .booking-compact .type-label {
-    font-size: 0.625rem;
+    font-size: 0.6875rem;
   }
 
   .booking-compact .type-ui {
@@ -974,8 +974,25 @@ body::before {
 }
 
 
-/* Visible keyboard focus survives transparent controls and color transitions. */
-:where(a, button, input, textarea, select, [tabindex]):focus-visible {
-  outline: 2px solid #c4a574;
-  outline-offset: 4px;
+/* Visible keyboard focus survives utilities that clear the outline. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid #e7d3b0;
+  outline-offset: 2px;
+}
+
+@media (max-width: 1023px) {
+  a,
+  button,
+  input,
+  textarea,
+  select,
+  summary {
+    scroll-margin-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+  }
 }

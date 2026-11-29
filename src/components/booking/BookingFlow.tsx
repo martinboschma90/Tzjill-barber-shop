@@ -268,6 +268,41 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
     0,
     STEPS.findIndex((item) => item.id === (step === 'verify' || step === 'success' ? 'details' : step)),
   )
+  const timesAnchor = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (step !== 'date' || !date) return
+    const node = timesAnchor.current
+    if (!node) return
+    const frame = window.requestAnimationFrame(() => {
+      const marked = node.closest('[data-booking-scroll]')
+      const overflow =
+        marked instanceof HTMLElement && /(auto|scroll)/.test(getComputedStyle(marked).overflowY)
+          ? marked
+          : null
+      const viewTop = overflow ? overflow.getBoundingClientRect().top : 0
+      const viewBottom = overflow ? overflow.getBoundingClientRect().bottom : window.innerHeight
+      const rect = node.getBoundingClientRect()
+      if (!rect.height) return
+      if (rect.top >= viewTop + 8 && rect.top <= viewBottom - 88) return
+      const reduce =
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const behavior = reduce ? 'auto' : 'smooth'
+      if (overflow) {
+        overflow.scrollTo({
+          top: Math.max(0, overflow.scrollTop + rect.top - viewTop - 8),
+          behavior,
+        })
+        return
+      }
+      window.scrollTo({
+        top: Math.max(0, window.scrollY + rect.top - 112),
+        behavior,
+      })
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [step, date, times.length])
 
   useEffect(() => {
     let cancelled = false
@@ -537,38 +572,44 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
               </button>
             ) : null}
             {step === 'success' || step === 'verify' ? (
-              <p className="type-label text-[#f6f3ee]/65">Tzjill · Leeuwarden</p>
+              <p className="type-label text-[#f6f3ee]/75">Tzjill · Leeuwarden</p>
             ) : (
-              <ol
-                aria-label="Stappen"
-                className="ml-auto flex min-w-0 flex-nowrap items-center justify-end gap-x-2 sm:gap-x-3"
-              >
-                {STEPS.map((item, index) => {
-                  const state =
-                    index === stepIndex ? 'current' : index < stepIndex ? 'done' : 'upcoming'
-                  return (
-                    <li
-                      key={item.id}
-                      aria-current={state === 'current' ? 'step' : undefined}
-                      className={`type-label whitespace-nowrap ${
-                        state === 'current'
-                          ? 'text-[#f6f3ee]'
-                          : state === 'done'
-                            ? 'text-[#f6f3ee]/55'
-                            : 'text-[#f6f3ee]/65'
-                      }`}
-                    >
-                      <span className="tabular-nums">{String(index + 1).padStart(2, '0')}</span>
-                      <span className="max-sm:sr-only sm:ml-1.5">{item.label}</span>
-                    </li>
-                  )
-                })}
-              </ol>
+              <>
+                <p className="ml-auto min-w-0 text-right text-[0.8125rem] font-medium leading-snug text-[#f6f3ee] sm:hidden">
+                  Stap {stepIndex + 1} van {STEPS.length} · {STEPS[stepIndex]?.label}
+                </p>
+                <ol
+                  aria-label="Stappen"
+                  className="ml-auto hidden min-w-0 flex-nowrap items-center justify-end gap-x-3 sm:flex"
+                >
+                  {STEPS.map((item, index) => {
+                    const state =
+                      index === stepIndex ? 'current' : index < stepIndex ? 'done' : 'upcoming'
+                    return (
+                      <li
+                        key={item.id}
+                        aria-current={state === 'current' ? 'step' : undefined}
+                        className={`type-label whitespace-nowrap ${
+                          state === 'current'
+                            ? 'text-[#f6f3ee]'
+                            : state === 'done'
+                              ? 'text-[#f6f3ee]/70'
+                              : 'text-[#f6f3ee]/55'
+                        }`}
+                      >
+                        <span className="tabular-nums">{String(index + 1).padStart(2, '0')}</span>
+                        <span className="ml-1.5">{item.label}</span>
+                      </li>
+                    )
+                  })}
+                </ol>
+              </>
             )}
           </div>
         </div>
 
         <div
+          data-booking-scroll
           className={
             compact
               ? `min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 sm:px-5 ${
@@ -600,7 +641,7 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
             {title}
           </h1>
           {step === 'treatment' ? (
-            <p className={`type-lead max-w-md text-white/55 ${compact ? 'mt-2.5' : 'mt-4'}`}>
+            <p className={`type-lead max-w-md text-white/75 ${compact ? 'mt-2.5' : 'mt-4'}`}>
               {customIntro && customIntro !== STALE_BOOKING_INTRO ? (
                 customIntro
               ) : (
@@ -615,7 +656,7 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
               )}
             </p>
           ) : step !== 'details' && summary ? (
-            <p className="mt-3 text-[13px] text-white/55">{summary}</p>
+            <p className="mt-3 text-[13px] text-white/75">{summary}</p>
           ) : null}
         </header>
 
@@ -760,10 +801,10 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
             {dates.length ? (
               <div className="mt-7 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_13.5rem]">
                 <DateAgenda dates={dates} value={date} onSelect={(iso) => void pickDate(iso)} />
-                <div className="min-w-0">
-                  <p className="type-label text-white/65">Tijd</p>
+                <div ref={timesAnchor} className="min-w-0">
+                  <p className="type-label text-white/80">Tijd</p>
                   {!date ? (
-                    <p className="mt-3 text-[13px] leading-relaxed text-white/55">
+                    <p className="mt-3 text-[13px] leading-relaxed text-white/75">
                       Kies eerst een dag in de agenda.
                     </p>
                   ) : null}
@@ -834,12 +875,12 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
                   .filter(([, value]) => value.trim())
                   .map(([label, value]) => (
                     <div key={label} className="flex items-baseline justify-between gap-4">
-                      <dt className="text-white/50">{label}</dt>
+                      <dt className="text-white/75">{label}</dt>
                       <dd className="text-right text-white">{value}</dd>
                     </div>
                   ))}
               </dl>
-              <p className="pb-3 text-[12.5px] leading-relaxed text-white/65">
+              <p className="pb-3 text-[13px] leading-relaxed text-white/75">
                 {CANCELLATION_NOTICE}
               </p>
             </BookingWell>
@@ -873,7 +914,7 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
                 onChange={(telephone) => setCustomer((current) => ({ ...current, telephone }))}
               />
             </div>
-            <p className="mt-4 text-[12.5px] leading-relaxed text-white/55">
+            <p className="mt-4 text-[13px] leading-relaxed text-white/75">
               Je naam, e-mailadres en telefoonnummer gebruiken we om deze afspraak te maken en te bevestigen.{' '}
               <a href="/privacy" className="underline hover:text-white">
                 Privacy
@@ -1108,14 +1149,14 @@ function Field({
 }) {
   return (
     <label className={`block ${className}`}>
-      <span className="type-label text-white/65">{label}</span>
+      <span className="text-[0.8125rem] font-medium tracking-normal text-white/85 normal-case">{label}</span>
       <input
         type={type}
         value={value}
         autoComplete={autoComplete}
         required={label !== 'Achternaam'}
         onChange={(event) => onChange(event.target.value)}
-        className="mt-2 w-full rounded-full border border-white/20 bg-transparent px-4 py-3 text-[15px] text-white outline-none focus:border-[#efeae3]"
+        className="mt-2 w-full rounded-full border border-white/25 bg-transparent px-4 py-3 text-[15px] text-white focus:border-[#efeae3]"
       />
     </label>
   )

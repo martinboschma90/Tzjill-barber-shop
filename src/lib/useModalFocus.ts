@@ -21,7 +21,10 @@ export function useModalFocus(open: boolean, close?: () => void) {
       else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) { event.preventDefault(); first.focus() }
     }
     const onFocus = (event: FocusEvent) => {
-      if (event.target instanceof Node && !dialog.contains(event.target)) (elements()[0] ?? dialog).focus()
+      const target = event.target
+      if (!(target instanceof Node) || dialog.contains(target)) return
+      if (target === document.body || target === document.documentElement) return
+      ;(elements()[0] ?? dialog).focus()
     }
     document.addEventListener('keydown', onKey)
     document.addEventListener('focusin', onFocus)

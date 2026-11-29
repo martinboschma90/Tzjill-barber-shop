@@ -17,7 +17,7 @@ export function BookingShell({ children, onClose }: BookingShellProps) {
           <button
             type="button"
             onClick={onClose}
-            className="type-ui flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/20 text-base leading-none text-white/75 transition-colors hover:border-white hover:bg-white hover:text-[#2c241c]"
+            className="type-ui flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/25 text-base leading-none text-white/85 transition-colors hover:border-white hover:bg-white hover:text-[#2c241c]"
             aria-label="Widget sluiten"
           >
             ×

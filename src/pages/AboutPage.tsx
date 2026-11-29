@@ -141,7 +141,7 @@ export function AboutPage() {
                       </p>
                     ) : null}
                     {item.label.trim() ? (
-                      <p className="type-label mt-2 text-[0.65rem] tracking-[0.12em] text-white/65 sm:mt-2.5">
+                      <p className="type-label mt-2 text-[0.75rem] tracking-[0.08em] text-white/80 sm:mt-2.5">
                         {item.label}
                       </p>
                     ) : null}
@@ -152,7 +152,7 @@ export function AboutPage() {
           </ul>
         ) : null}
 
-        <div className="mx-auto mt-20 max-w-3xl text-center sm:mt-24">
+        <div className="mx-auto mt-12 max-w-3xl text-center sm:mt-16">
           <SectionKicker>
             <SiteText textKey="AboutPage.2" />
           </SectionKicker>
@@ -222,7 +222,7 @@ export function AboutPage() {
                             <div className="overflow-hidden">
                               <p
                                 className={`type-lead px-5 pb-5 sm:px-6 ${
-                                  isOpen ? 'text-[#2c241c]/60' : 'text-white/50'
+                                  isOpen ? 'text-[#2c241c]/70' : 'text-white/75'
                                 }`}
                               >
                                 {item.text}
@@ -257,7 +257,7 @@ export function AboutPage() {
 
         {site.teamVisible !== false ? (
           <>
-            <div className="mx-auto mt-20 max-w-3xl text-center sm:mt-24">
+            <div className="mx-auto mt-12 max-w-3xl text-center sm:mt-16">
               <SectionKicker>
                 <SiteText textKey="AboutPage.5" />
               </SectionKicker>
@@ -286,14 +286,14 @@ export function AboutPage() {
                   <TeamSection members={team} />
                 </div>
                 <div className="mt-10 text-center">
-                  <Link to="/team" className="type-ui text-white/50 hover:text-white">
+                  <Link to="/team" className="type-ui text-white/80 hover:text-white">
                     <SiteText textKey="AboutPage.8" />
                   </Link>
                 </div>
               </>
             ) : (
               <div className="mt-10 text-center">
-                <Link to="/team" className="type-ui text-white/50 hover:text-white">
+                <Link to="/team" className="type-ui text-white/80 hover:text-white">
                   <SiteText textKey="AboutPage.8" />
                 </Link>
               </div>

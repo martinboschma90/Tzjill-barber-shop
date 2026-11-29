@@ -81,14 +81,14 @@ export function Treatments() {
                         <h3 className="type-subhead mt-5 flex items-baseline justify-between gap-4 text-white">
                           <span>{item.title}</span>
                           {price ? (
-                            <span className="type-ui nums shrink-0 text-white/65">
+                            <span className="type-ui nums shrink-0 text-white/90">
                               {price}
                             </span>
                           ) : null}
                         </h3>
                       ) : null}
                       {item.text.trim() ? (
-                        <p className="type-lead mt-2 text-white/50">{item.text}</p>
+                        <p className="type-lead mt-2 text-white/75">{item.text}</p>
                       ) : null}
                     </Link>
                   </Reveal>
