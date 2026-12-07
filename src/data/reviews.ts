@@ -7,7 +7,7 @@ export const reviews = [
     image: '/reviews/01.jpg',
     video: '/reviews/01.mp4',
     stars: 5,
-    source: 'Google',
+    source: '',
   },
   {
     name: 'Jeroen',
@@ -17,7 +17,7 @@ export const reviews = [
     image: '/reviews/02.jpg',
     video: '/reviews/02.mp4',
     stars: 5,
-    source: 'Instagram',
+    source: '',
   },
   {
     name: 'Sander',
@@ -27,6 +27,6 @@ export const reviews = [
     image: '/reviews/03.jpg',
     video: '/reviews/03.mp4',
     stars: 5,
-    source: 'WhatsApp',
+    source: '',
   },
 ]
