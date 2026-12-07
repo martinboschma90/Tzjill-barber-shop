@@ -63,7 +63,7 @@ export function Footer() {
               </>
             )}
             {site.tagline.trim() ? (
-              <p className="type-lead mt-4 max-w-sm whitespace-pre-line text-white/75 lg:mt-8 lg:text-[1.6rem] lg:leading-tight">{site.tagline}</p>
+              <p className="type-subhead mt-5 max-w-sm whitespace-pre-line text-white lg:mt-10">{site.tagline}</p>
             ) : null}
           </div>
 
