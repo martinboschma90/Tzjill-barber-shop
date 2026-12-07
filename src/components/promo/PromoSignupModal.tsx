@@ -11,7 +11,8 @@ import {
   submitPromoSignup,
 } from '@/lib/promoSignup'
 
-const OPEN_DELAY_MS = 20_000
+const OPEN_DELAY_MS = 45_000
+const OPEN_SCROLL_RATIO = 0.75
 
 const fieldClass =
   'mt-2 w-full rounded-full border border-white/20 bg-white/5 px-5 py-3 type-body text-white outline-none placeholder:text-white/55 transition-colors focus:border-white'
@@ -46,7 +47,7 @@ export function PromoSignupModal({ preview = false }: { preview?: boolean }) {
     const id = window.setTimeout(open, OPEN_DELAY_MS)
     const onScroll = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight
-      if (max > 0 && window.scrollY / max >= 0.5) open()
+      if (max > 0 && window.scrollY / max >= OPEN_SCROLL_RATIO) open()
     }
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => {
@@ -88,8 +89,8 @@ export function PromoSignupModal({ preview = false }: { preview?: boolean }) {
       setError('Vul een geldig e-mailadres in.')
       return
     }
-    if (!isNlMobile(nextPhone)) {
-      setError('Vul een 06-nummer in.')
+    if (nextPhone && !isNlMobile(nextPhone)) {
+      setError('Vul een geldig 06-nummer in, of laat het veld leeg.')
       return
     }
     setError('')
@@ -195,15 +196,14 @@ export function PromoSignupModal({ preview = false }: { preview?: boolean }) {
                 />
               </label>
               <label className="block">
-                <span className="type-label text-white/65">06</span>
+                <span className="type-label text-white/65">06 (optioneel)</span>
                 <input
-                  required
                   type="tel"
                   name="tel"
                   inputMode="tel"
                   autoComplete="tel"
                   pattern="(\+31|0)\s*6[\s-]*(\d[\s-]*){8}"
-                  title="Vul een 06-nummer in"
+                  title="Vul een 06-nummer in, of laat het veld leeg"
                   placeholder="06 12 34 56 78"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}

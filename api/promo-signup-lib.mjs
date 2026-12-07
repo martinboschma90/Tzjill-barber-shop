@@ -26,12 +26,12 @@ export function isValidPromoPayload(payload) {
   const phone = String(payload.phone || '').trim()
   if (name.length < 2 || name.length > 80) return false
   if (!isValidPromoEmail(email) || email.length > 200) return false
-  if (!isNlMobile(phone)) return false
+  if (phone && !isNlMobile(phone)) return false
   return true
 }
 
 export function formatPromoEmail({ name, email, phone }) {
-  const mobile = normalizeNlMobile(phone)
+  const mobile = phone ? normalizeNlMobile(phone) : '—'
   return {
     subject: `10 jaar Tzjill — aanmelding: ${name}`,
     text: [
@@ -41,7 +41,7 @@ export function formatPromoEmail({ name, email, phone }) {
       `E-mail: ${email}`,
       `06: ${mobile}`,
       '',
-      'Bron: site popup “Meld je aan voor te gekke prijzen”.',
+      'Bron: site popup jubileumactie.',
     ].join('\n'),
     replyTo: email,
   }

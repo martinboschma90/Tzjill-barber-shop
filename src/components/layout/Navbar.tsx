@@ -68,7 +68,7 @@ export function Navbar({
     <header className="pointer-events-none fixed inset-x-0 top-0 z-50 isolate">
       <div
         className={`w-full transition-colors duration-300 ${
-          solid ? 'bg-[var(--body-bg)]' : 'bg-transparent'
+          solid ? 'bg-[var(--body-bg)]' : 'bg-[linear-gradient(to_bottom,rgb(0_0_0/0.55),rgb(0_0_0/0.25)_60%,transparent)]'
         }`}
       >
         <div
