@@ -7,7 +7,6 @@ import { SiteText } from '@/cms/SiteText'
 import { useCms } from '@/cms/CmsContext'
 import { useResolvedMediaUrl } from '@/cms/media/useResolvedMediaUrl'
 import { feedFrameClass, HERO_POSTER, HERO_POSTER_AVIF, HERO_POSTER_WEBP } from '@/data/feed'
-import { heroSupport } from '@/lib/publicCopy'
 
 const DESKTOP_MEDIA_QUERY = '(min-width: 768px)'
 function isDirectVideo(url: string) {
@@ -31,7 +30,7 @@ export function Hero() {
   const playVideo = isDirectVideo(videoSrc)
   const stockPoster = isStockPoster(posterSrc)
   const showFilm = playVideo && !reduce
-  const support = heroSupport(content.site.homeHeroSubtitle)
+  const support = content.site.homeHeroSubtitle.trim()
 
   useEffect(() => {
     const el = videoRef.current

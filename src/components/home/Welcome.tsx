@@ -8,7 +8,6 @@ import { Parallax } from '@/components/motion/Parallax'
 import { useCms } from '@/cms/CmsContext'
 import { useResolvedMediaUrl } from '@/cms/media/useResolvedMediaUrl'
 import { feedFrameClass } from '@/data/feed'
-import { studioLead } from '@/lib/publicCopy'
 
 export function Welcome() {
   const { content } = useCms()
@@ -16,7 +15,7 @@ export function Welcome() {
   const poster = useResolvedMediaUrl(posterField || null)
   const posterSrc = poster
   const welcomeImage = content.site.welcomeImageUrl?.trim() ?? ''
-  const lead = studioLead(content.site.welcomeText)
+  const lead = content.site.welcomeText.trim()
 
   return (
     <section data-cms-section="welcome" className="text-white">

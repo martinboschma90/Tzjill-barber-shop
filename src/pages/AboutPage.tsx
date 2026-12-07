@@ -15,7 +15,6 @@ import { useReducedMotion } from 'framer-motion'
 import { useResolvedMediaUrl } from '@/cms/media/useResolvedMediaUrl'
 import { feedFrameClass, HERO_POSTER } from '@/data/feed'
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from '@/data/site'
-import { aboutParagraphs } from '@/lib/publicCopy'
 import { useAgendaStaff } from '@/lib/useAgendaStaff'
 import type { SiteContent } from '@/cms/content'
 
@@ -107,7 +106,11 @@ export function AboutPage() {
   const stats = useMemo(() => aboutStats(site), [site])
   const missionItems = useMemo(() => aboutMission(site), [site])
   const intro = site.about[0]?.trim() ?? ''
-  const body = aboutParagraphs(site.about.slice(1)).join('\n')
+  const body = site.about
+    .slice(1)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .join('\n')
   const missionLead = siteText(site, 'AboutPage.4').trim()
   const teamTitleTail = siteText(site, 'AboutPage.7').trim()
   const sideImage = site.aboutImages[1]?.trim() ?? ''

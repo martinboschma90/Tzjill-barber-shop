@@ -3,8 +3,6 @@ import { useAuth } from '@/cms/auth/AuthProvider'
 import { loadStoredContent, loadStoredContentUpdatedAt, persistContent, type CmsContent } from '@/cms/content'
 import { createDefaultContent } from '@/cms/defaultCmsContent'
 import { fetchCmsContentBlob, pushCmsSnapshot } from '@/cms/api/cmsStore'
-import { fetchSiteSettingsFromSupabase } from '@/cms/api/site'
-import { fetchTeamMembersFromSupabase } from '@/cms/api/team'
 import { isSupabaseConfigured } from '@/lib/supabaseEnv'
 import { storageGet, storageSet, storageRemove } from '@/lib/safeStorage'
 import { PUBLIC_SITE_STORAGE_KEY, PUBLIC_TEAM_STORAGE_KEY } from '@/cms/storageKeys'
@@ -44,14 +42,8 @@ export function CmsProvider({ children }: { children: ReactNode }) {
     void (async () => {
       try {
         const remote = await fetchCmsContentBlob()
-        let next = remote?.content
-        if (!next) {
-          const [site, team] = await Promise.all([
-            fetchSiteSettingsFromSupabase(), fetchTeamMembersFromSupabase(),
-          ])
-          const defaults = createDefaultContent()
-          next = { site: site.site ?? defaults.site, team: team.team }
-        }
+        // The site document is the only source. A brand-new site starts from the defaults.
+        const next = remote?.content ?? createDefaultContent()
         if (cancelled) return
         writer.current = createSnapshotQueue(pushCmsSnapshot, remote?.revision ?? null)
         contentRef.current = next

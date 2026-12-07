@@ -12,12 +12,13 @@ export function validateMessage(body) {
 }
 async function inboxAddress() {
   const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY
   if (url && key) {
-    const response = await fetch(`${url}/rest/v1/cms_content?key=eq.tzjill-cms-content-v1&select=data&limit=1`, { headers: { ...schemaHeaders(), apikey: key, Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(5000) })
+    // Same published document the public site reads (api/content.js), never a stale copy.
+    const response = await fetch(`${url}/rest/v1/rpc/tzjill_published`, { method: 'POST', headers: { ...schemaHeaders(), apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(5000) })
     if (!response.ok) throw new Error('inbox unavailable')
-    const [row] = await response.json()
-    const email = row?.data?.site?.contact?.[0]?.email?.trim()
+    const published = await response.json()
+    const email = published?.site?.contact?.[0]?.email?.trim()
     if (email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return email
   }
   return process.env.CONTACT_TO_EMAIL || 'info@tzjill.nl'

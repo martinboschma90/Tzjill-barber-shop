@@ -9,8 +9,6 @@ const mocks = vi.hoisted(() => ({ fetch: vi.fn(), push: vi.fn(), legacy: vi.fn()
 vi.mock('@/lib/supabaseEnv', () => ({ isSupabaseConfigured: true }))
 vi.mock('@/cms/auth/AuthProvider', () => ({ useAuth: () => ({ ready: true, session: { user: { id: 'owner' } }, authRequired: true, canEdit: mocks.role.canEdit }) }))
 vi.mock('@/cms/api/cmsStore', () => ({ fetchCmsContentBlob: mocks.fetch, pushCmsSnapshot: mocks.push }))
-vi.mock('@/cms/api/site', () => ({ fetchSiteSettingsFromSupabase: mocks.legacy }))
-vi.mock('@/cms/api/team', () => ({ fetchTeamMembersFromSupabase: mocks.legacy }))
 function Probe() { const cms = useCms(); return <><p>{cms.content.site.name}</p><p>{cms.content.team.length} teamleden</p><button onClick={() => cms.setSite((site) => ({ ...site, name: 'Gewijzigd' }))}>Wijzig</button></> }
 afterEach(() => { cleanup(); localStorage.clear(); vi.useRealTimers(); mocks.role.canEdit = true })
 
