@@ -8,7 +8,6 @@ export type MapDot = {
   lat: number
   value: number
   kind?: 'city' | 'country'
-  artists?: string[]
   cities?: string[]
 }
 
@@ -375,11 +374,6 @@ export function WorldTrafficMap({ dots }: { dots: MapDot[] }) {
           {active.cities?.length ? (
             <p className="mt-1 text-[11px] leading-snug text-neutral-500">
               {active.cities.join(' · ')}
-            </p>
-          ) : null}
-          {active.artists?.length ? (
-            <p className="mt-1 text-[11px] leading-snug text-neutral-400">
-              {active.artists.join(' · ')}
             </p>
           ) : null}
         </div>

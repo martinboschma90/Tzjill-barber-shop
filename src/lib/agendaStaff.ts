@@ -1,4 +1,4 @@
-import type { TeamMember } from '@/types/artist'
+import type { TeamMember } from '@/types/team'
 import type { LiveEmployee } from '@/lib/salonhubApi'
 import { loadEmployees, loadTreatments } from '@/lib/salonhubApi'
 

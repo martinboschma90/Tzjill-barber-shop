@@ -15,7 +15,6 @@ import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { TrafficDashboard } from '@/cms/flow-mates/TrafficDashboard'
 import { SiteHealthMeter } from '@/cms/flow-mates/SiteHealthMeter'
 import { useLiveSite } from '@/cms/flow-mates/useLiveSite'
-import { useAutoOptimize } from '@/cms/flow-mates/useAutoOptimize'
 
 function relativeTime(ts: number | null): string {
   if (!ts) return '—'
@@ -61,7 +60,6 @@ export function DashboardHome() {
   const teamCount = content.team.length
   const mediaCount = assets.length
   const live = useLiveSite(content.site.publicSiteUrl || 'https://tzjill-barber-shop.vercel.app')
-  const optimize = useAutoOptimize(live.data)
   const statusLabel = live.loading
     ? 'Checken…'
     : live.data?.uptime.ok
@@ -96,7 +94,6 @@ export function DashboardHome() {
         </h2>
         <SiteHealthMeter
           live={live.data}
-          optimize={optimize}
           speedRunning={live.speedRunning}
           speedError={live.speedError}
           onRunSpeedTest={live.runSpeedTest}

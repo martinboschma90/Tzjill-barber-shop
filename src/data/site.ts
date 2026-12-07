@@ -1,4 +1,4 @@
-import type { TeamMember } from '@/types/artist'
+import type { TeamMember } from '@/types/team'
 
 export const PHONE_DISPLAY = '058 844 7025'
 export const PHONE_TEL = '+31588447025'

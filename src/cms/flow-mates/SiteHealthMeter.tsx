@@ -3,7 +3,6 @@ import { useMemo } from 'react'
 import { useCms } from '@/cms/CmsProvider'
 import { assessSiteHealth, STALE_CONTENT_DAYS } from '@/cms/flow-mates/siteHealth'
 import type { LiveSiteSnapshot } from '@/cms/flow-mates/liveSite'
-import type { AutoOptimizeState } from '@/cms/flow-mates/useAutoOptimize'
 
 function tone(score: number) {
   if (score >= 90) return 'text-emerald-700'
@@ -37,14 +36,12 @@ function formatMs(value: number | null) {
 
 export function SiteHealthMeter({
   live,
-  optimize,
   speedRunning,
   speedError,
   onRunSpeedTest,
   compact = false,
 }: {
   live?: LiveSiteSnapshot | null
-  optimize?: AutoOptimizeState
   speedRunning?: boolean
   speedError?: string | null
   onRunSpeedTest?: () => void
@@ -55,9 +52,7 @@ export function SiteHealthMeter({
     savedAt,
     contentSyncStatus,
     needsPublish,
-    artistSyncError,
     siteSyncError,
-    dirtyArtistIds,
   } = useCms()
   const health = useMemo(
     () =>
@@ -65,9 +60,8 @@ export function SiteHealthMeter({
         savedAt,
         contentSyncStatus,
         needsPublish,
-        artistSyncError,
         siteSyncError,
-        dirtyCount: dirtyArtistIds.size,
+        dirtyCount: 0,
         live,
       }),
     [
@@ -75,9 +69,7 @@ export function SiteHealthMeter({
       savedAt,
       contentSyncStatus,
       needsPublish,
-      artistSyncError,
       siteSyncError,
-      dirtyArtistIds,
       live,
     ],
   )
@@ -133,9 +125,6 @@ export function SiteHealthMeter({
           ) : null}
         </div>
         {speedError ? <p className="mt-2 text-[10px] text-red-500">{speedError}</p> : null}
-        {optimize?.message ? (
-          <p className="mt-2 line-clamp-2 text-[10px] text-neutral-400">{optimize.message}</p>
-        ) : null}
       </section>
     )
   }
@@ -190,7 +179,7 @@ export function SiteHealthMeter({
       <div className="mt-3 grid gap-3 sm:grid-cols-3">
         <ScoreRow label="SEO" score={health.seoScore} />
         <ScoreRow label="Pagina’s" score={health.pagesScore} />
-        <ScoreRow label="Artiesten" score={health.artistsScore} />
+        <ScoreRow label="Inhoud" score={health.contentScore} />
         <ScoreRow label="Performance" score={health.performanceScore} />
         <ScoreRow label="Stabiliteit" score={health.stabilityScore} />
         <ScoreRow label="Fouten" score={health.errorsScore} />
@@ -267,18 +256,6 @@ export function SiteHealthMeter({
         </div>
       </div>
 
-      {optimize?.message ? (
-        <p
-          className={`mt-2 rounded-lg px-2.5 py-2 text-[11px] ${
-            live?.speed?.belowThreshold
-              ? 'bg-amber-400/10 text-amber-800'
-              : 'bg-neutral-50 text-neutral-500'
-          }`}
-        >
-          {optimize.running ? 'Bezig: ' : ''}
-          {optimize.message}
-        </p>
-      ) : null}
 
       <div className="mt-3 grid gap-1 sm:grid-cols-2 lg:grid-cols-5">
         {health.pages.map((page) => (

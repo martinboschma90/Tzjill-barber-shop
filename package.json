@@ -8,8 +8,6 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "seed:artists": "tsx --tsconfig tsconfig.app.json scripts/seed-artists.ts",
-    "seed:artists:dry": "tsx --tsconfig tsconfig.app.json scripts/seed-artists.ts --dry-run",
     "test": "vitest run",
     "typecheck": "tsc -b"
   },

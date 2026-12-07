@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useCms } from '@/cms/CmsProvider'
 import type { BookingTreatmentSetting } from '@/cms/content'
-import { ArtistVisibilityToggle } from '@/cms/editors/ArtistVisibilityToggle'
+import { VisibilityToggle } from '@/cms/editors/VisibilityToggle'
 import { listBtnClass } from '@/cms/editors/listBtn'
 import { EditorSection, TextArea, TextInput, CompactInput } from '@/cms/fields'
 import { loadTreatments, type LiveTreatment } from '@/lib/salonhubApi'
@@ -74,7 +74,7 @@ export function BookingEditor() {
                 : 'Hidden — visitors are redirected home'}
             </p>
           </div>
-          <ArtistVisibilityToggle
+          <VisibilityToggle
             visible={visible}
             onChange={(bookingVisible) =>
               setSite((s) => ({ ...s, bookingVisible }))

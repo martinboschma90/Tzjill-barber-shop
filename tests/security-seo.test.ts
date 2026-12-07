@@ -35,8 +35,11 @@ describe('public endpoints', () => {
 })
 
 import { publicSnapshot } from '../api/content.js'
-it('public content projection excludes draft and hidden profiles, including an intentionally empty team', () => {
-  expect(publicSnapshot({ site: {}, team: [{ name: '   ' }, { name: 'Ada' }], artists: [{ name: 'Draft', status: 'draft' }, { name: 'Hidden', status: 'published', visible: false }, { name: 'Live', status: 'published', visible: true }] })).toEqual({ site: {}, team: [{ name: 'Ada' }], artists: [{ name: 'Live', status: 'published', visible: true }] })
+it('public content projection keeps only named team members and drops the legacy artists list', () => {
+  expect(publicSnapshot({ site: {}, team: [{ name: '   ' }, { name: 'Ada' }], artists: [{ name: 'Live', status: 'published', visible: true }] })).toEqual({ site: {}, team: [{ name: 'Ada' }] })
+})
+it('public content projection accepts a document without an artists list', () => {
+  expect(publicSnapshot({ site: {}, team: [] })).toEqual({ site: {}, team: [] })
 })
 it('public content projection never names the agenda vendor', () => {
   const snapshot = publicSnapshot({

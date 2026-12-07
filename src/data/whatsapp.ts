@@ -13,7 +13,3 @@ export function buildWhatsAppUrl(phone: string, message: string): string {
   const text = encodeURIComponent(message)
   return `https://wa.me/${digits}?text=${text}`
 }
-
-export function artistBookingWhatsAppMessage(artistName: string): string {
-  return `Hi Tzjill, ik wil graag een afspraak bij ${artistName}.`
-}

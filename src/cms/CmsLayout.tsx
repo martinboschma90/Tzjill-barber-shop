@@ -16,12 +16,6 @@ import { useAuth } from '@/cms/auth/AuthProvider'
 import { useCms } from '@/cms/CmsProvider'
 import { useMedia } from '@/cms/media/MediaProvider'
 import {
-  ARTIST_EDITOR_TABS,
-  artistEditorPath,
-  isArtistEditorTabActive,
-} from '@/cms/artistEditorTabs'
-import { artistSlugFromPath, isArtistsIndexPath } from '@/cms/artistSlug'
-import {
   FlowMatesCommandPalette,
   useFlowMatesSearchHotkey,
 } from '@/cms/flow-mates/CommandPalette'
@@ -50,8 +44,6 @@ const CmsAboutPanel = lazy(() => import('@/cms/panels/about'))
 const CmsContactPanel = lazy(() => import('@/cms/panels/contact'))
 const CmsFaqPanel = lazy(() => import('@/cms/panels/faq'))
 const CmsFooterPanel = lazy(() => import('@/cms/panels/footer'))
-const CmsArtistsIndexPanel = lazy(() => import('@/cms/panels/artistsIndex'))
-const CmsArtistDetailPanel = lazy(() => import('@/cms/panels/artistDetail'))
 const CmsMediaPanel = lazy(() => import('@/cms/panels/media'))
 const CmsBookingPanel = lazy(() => import('@/cms/panels/booking'))
 const CmsLegalPanel = lazy(() => import('@/cms/panels/legal'))
@@ -69,14 +61,12 @@ const NAV = [
 ]
 
 function useCmsPanels(): {
-  mode: 'dashboard' | 'pages' | 'artists' | 'media' | 'settings'
+  mode: 'dashboard' | 'pages' | 'media' | 'settings'
   title: string
   subtitle: string
   Page: ComponentType<CmsPanelProps> | null
 } {
   const { pathname } = useLocation()
-  const { getArtistBySlug, content } = useCms()
-  const artistSlug = artistSlugFromPath(pathname)
 
   if (pathname.startsWith('/cms/dashboard') || pathname === '/cms' || pathname === '/cms/') {
     return {
@@ -113,23 +103,6 @@ function useCmsPanels(): {
       Page: CmsMediaPanel,
     }
   }
-  if (isArtistsIndexPath(pathname)) {
-    return {
-      mode: 'artists',
-      title: 'Artiesten',
-      subtitle: `${content.artists.length} artist pages`,
-      Page: CmsArtistsIndexPanel,
-    }
-  }
-  if (artistSlug) {
-    const artist = getArtistBySlug(artistSlug)
-    return {
-      mode: 'artists',
-      title: artist?.name ?? 'Artist',
-      subtitle: artist ? `/artists/${artist.slug}` : 'Artist detail page',
-      Page: CmsArtistDetailPanel,
-    }
-  }
   if (pathname.startsWith('/cms/over-ons') || pathname.startsWith('/cms/about')) {
     return { mode: 'pages', title: 'Over ons', subtitle: '/over-ons', Page: CmsAboutPanel }
   }
@@ -145,7 +118,7 @@ function useCmsPanels(): {
   if (pathname.startsWith('/cms/collabs')) {
     return { mode: 'pages', title: 'Collabs', subtitle: '/collabs', Page: CmsCollabsPanel }
   }
-  if (pathname.startsWith('/cms/team') || pathname.startsWith('/cms/roster')) {
+  if (pathname.startsWith('/cms/team')) {
     return { mode: 'pages', title: 'Team', subtitle: '/team', Page: CmsTeamPanel }
   }
   if (pathname.startsWith('/cms/booking')) return { mode: 'pages', title: 'Afspraak', subtitle: 'Afspraakvenster', Page: CmsBookingPanel }
@@ -172,11 +145,11 @@ function useCmsPanels(): {
 const shellFont = { fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif" } as const
 
 function CmsWorkAlert() {
-  const { artistSyncError, siteSyncError } = useCms()
+  const { siteSyncError } = useCms()
   const { uploading } = useMedia()
   const mediaError =
     uploading?.stage === 'error' ? uploading.message || 'Mediaverwerking mislukt.' : null
-  const syncParts = [artistSyncError, siteSyncError].filter(Boolean)
+  const syncParts = [siteSyncError].filter(Boolean)
   if (!syncParts.length && !mediaError) return null
 
   return (
@@ -206,7 +179,6 @@ export function CmsLayout() {
   const { user, authRequired, signOut, role, displayName, canEdit, canManageUsers } =
     useAuth()
   const panels = useCmsPanels()
-  const artistSlug = artistSlugFromPath(pathname)
   const pagesWorkspace = isPagesWorkspacePath(pathname)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
@@ -463,39 +435,6 @@ export function CmsLayout() {
                   <b className="text-[15px] font-semibold text-[#111214]">{panels.title}</b>
                   <span className="text-[12px] text-[#6b6b66]">{panels.subtitle}</span>
                 </div>
-                {panels.mode === 'artists' && artistSlug ? (
-                  <div className="cms-artist-tabs shrink-0 border-b border-[#e5e5e5] px-5 py-3">
-                    <div className="mb-2">
-                      <Link
-                        to="/cms/artists"
-                        className="text-[12px] font-medium text-[#6b6b66] hover:text-[#111214]"
-                      >
-                        ← Alle artiesten
-                      </Link>
-                    </div>
-                    <div className="flex flex-wrap gap-1">
-                      {ARTIST_EDITOR_TABS.map((tab) => {
-                        const isActive = isArtistEditorTabActive(
-                          tab.id,
-                          new URLSearchParams(search).get('tab'),
-                        )
-                        return (
-                          <Link
-                            key={tab.id}
-                            to={artistEditorPath(artistSlug, tab.id)}
-                            className={`rounded-lg px-3 py-1.5 text-[13px] font-semibold ${
-                              isActive
-                                ? 'bg-[#f5f5f5] text-[#111214] shadow-[inset_0_0_0_1px_#e5e5e5]'
-                                : 'text-[#3a3a37] hover:bg-[#fafafa]'
-                            }`}
-                          >
-                            {tab.label}
-                          </Link>
-                        )
-                      })}
-                    </div>
-                  </div>
-                ) : null}
                 <div
                   data-cms-editor-scroll
                   className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4"

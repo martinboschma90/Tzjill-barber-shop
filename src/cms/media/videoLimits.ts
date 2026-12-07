@@ -1,4 +1,4 @@
-/** Public artist-page clips. Quality over tiny files: ~1080-tall 9:16 at a few Mbps. */
+/** Public site clips. Quality over tiny files: ~1080-tall 9:16 at a few Mbps. */
 export const MAX_LIVE_VIDEO_BYTES = 8 * 1024 * 1024
 /** Source files stored in the media library. */
 export const MAX_STORED_VIDEO_BYTES = 50 * 1024 * 1024

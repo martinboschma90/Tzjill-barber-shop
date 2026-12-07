@@ -31,7 +31,6 @@ export function isFormsWorkspacePath(pathname: string) {
 export function isPagesWorkspacePath(pathname: string) {
   if (
     pathname.startsWith('/cms/about') ||
-    pathname.startsWith('/cms/roster') ||
     pathname.startsWith('/cms/booking')
   ) {
     return true
@@ -44,8 +43,7 @@ export function isPageTabActive(pathname: string, to: string) {
   return (
     pathname === to ||
     pathname.startsWith(`${to}/`) ||
-    (to === '/cms/over-ons' && pathname.startsWith('/cms/about')) ||
-    (to === '/cms/team' && pathname.startsWith('/cms/roster'))
+    (to === '/cms/over-ons' && pathname.startsWith('/cms/about'))
   )
 }
 

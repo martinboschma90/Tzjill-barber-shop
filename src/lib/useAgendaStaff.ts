@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { TeamMember } from '@/types/artist'
+import type { TeamMember } from '@/types/team'
 import { loadAgendaStaff } from '@/lib/agendaStaff'
 
 /** null while the public agenda roster is still loading. */

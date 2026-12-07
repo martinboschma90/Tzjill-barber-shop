@@ -24,7 +24,6 @@ import { cloneFaqCategories, isLeftoverPromoterFaq } from '@/data/faq'
 import { isNotypeHost } from '@/lib/publicSiteUrl'
 import { hideBookingVendor } from '@/lib/hideBookingVendor'
 import { defaultNavLinks } from '@/lib/siteNav'
-import { normalizeRosterGlowPreset } from '@/cms/rosterGlow'
 import type { Json } from '@/lib/database.types'
 import type { SiteNavLink } from '@/cms/content'
 
@@ -99,12 +98,6 @@ function asPublicSiteUrl(value: unknown, fallback: string): string {
   } catch {
     return fallback
   }
-}
-
-function asRosterColumns(value: unknown, fallback: 3 | 4): 3 | 4 {
-  if (value === 3 || value === '3') return 3
-  if (value === 4 || value === '4') return 4
-  return fallback
 }
 
 function asStringArray(value: unknown): string[] {
@@ -576,23 +569,6 @@ export function normalizeSiteContent(raw: unknown): SiteContent {
     logoUrl: asString(row.logoUrl, defaults.logoUrl),
     copyrightText: copyrightLooksLegacy ? '' : copyrightRaw,
     teamVisible: asBoolean(row.teamVisible, defaults.teamVisible),
-    rosterDesktopColumns: asRosterColumns(
-      row.rosterDesktopColumns,
-      defaults.rosterDesktopColumns,
-    ),
-    rosterGlowPreset: normalizeRosterGlowPreset(
-      row.rosterGlowPreset,
-      defaults.rosterGlowPreset,
-    ),
-    rosterGlowSecondary: normalizeRosterGlowPreset(
-      row.rosterGlowSecondary,
-      defaults.rosterGlowSecondary,
-    ),
-    rosterGlowCustom: asString(row.rosterGlowCustom, defaults.rosterGlowCustom),
-    rosterGlowCustomSecondary: asString(
-      row.rosterGlowCustomSecondary,
-      defaults.rosterGlowCustomSecondary,
-    ),
     bookingTitle: hideBookingVendor(asString(row.bookingTitle, defaults.bookingTitle)),
     bookingIntro: hideBookingVendor(asString(row.bookingIntro, defaults.bookingIntro)),
     bookingVisible: asBoolean(row.bookingVisible, defaults.bookingVisible),

@@ -1,4 +1,4 @@
-import type { TeamMember } from '@/types/artist'
+import type { TeamMember } from '@/types/team'
 import { Reveal } from '@/components/motion/Reveal'
 import { ResolvedImg } from '@/components/ui/ResolvedMedia'
 

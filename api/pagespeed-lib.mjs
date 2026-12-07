@@ -3,11 +3,11 @@ export const SPEED_THRESHOLD = 70
 
 export const SPEED_PAGES = [
   { id: 'home', label: 'Home', path: '/', to: '/cms/home' },
-  { id: 'about', label: 'About', path: '/about', to: '/cms/about' },
+  { id: 'about', label: 'Over ons', path: '/over-ons', to: '/cms/over-ons' },
+  { id: 'prices', label: 'Prijzen', path: '/prijzen', to: '/cms/prijzen' },
   { id: 'contact', label: 'Contact', path: '/contact', to: '/cms/contact' },
   { id: 'booking', label: 'Booking', path: '/booking', to: '/cms/booking' },
   { id: 'faq', label: 'FAQ', path: '/faq', to: '/cms/faq' },
-  { id: 'artists', label: 'Artiesten', path: '/artists', to: '/cms/artists' },
 ]
 
 export function metricScore(name, value) {

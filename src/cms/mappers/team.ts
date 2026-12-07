@@ -1,4 +1,4 @@
-import type { TeamMember } from '@/types/artist'
+import type { TeamMember } from '@/types/team'
 import type { Database, TeamMemberRow } from '@/lib/database.types'
 
 type TeamInsert = Database['tzjill']['Tables']['team_members']['Insert']

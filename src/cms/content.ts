@@ -1,18 +1,10 @@
 import { reviews as defaultReviews } from '@/data/reviews'
 import { createDefaultFaqCategories } from '@/data/faq'
 import { FALLBACK_PUBLIC_SITE_URL } from '@/lib/publicSiteUrl'
-import { stripLeftoverMusicArtists } from '@/cms/leftoverArtists'
-import { withArtDirection } from '@/cms/imageFocus'
 import { normalizeSiteContent } from '@/cms/mappers/site'
 import { storageGet, storageSet } from '@/lib/safeStorage'
 import { CMS_CONTENT_TS_KEY, CMS_STORAGE_KEY } from '@/cms/storageKeys'
 export { CMS_STORAGE_KEY }
-import {
-  DEFAULT_ROSTER_GLOW_CUSTOM,
-  DEFAULT_ROSTER_GLOW_PRESET,
-  DEFAULT_ROSTER_GLOW_SECONDARY,
-  type RosterGlowPreset,
-} from '@/cms/rosterGlow'
 import { feed, HERO_POSTER } from '@/data/feed'
 import { shopMenu } from '@/data/menu'
 import { lookbookImages as defaultLookbook } from '@/data/lookbook'
@@ -21,9 +13,8 @@ import { collabs as defaultCollabs } from '@/data/collabs'
 import { openingHours, productsEnabled, site as defaultSite } from '@/data/site'
 import { defaultNavLinks } from '@/lib/siteNav'
 import { DEFAULT_WHATSAPP_NUMBER } from '@/data/whatsapp'
-import type { Artist, TeamMember } from '@/types/artist'
+import type { TeamMember } from '@/types/team'
 
-export type { RosterGlowPreset }
 
 export type ShopMenuItem = {
   name: string
@@ -239,16 +230,6 @@ export type SiteContent = {
   copyrightText: string
   /** When false, Team section is omitted from the About page. */
   teamVisible: boolean
-  /** Desktop (lg+) artist cards per row on the homepage roster. */
-  rosterDesktopColumns: 3 | 4
-  /** Primary hover glow color on roster artist cards. */
-  rosterGlowPreset: RosterGlowPreset
-  /** Secondary hover glow color — blends with primary. */
-  rosterGlowSecondary: RosterGlowPreset
-  /** Hex used when primary glow is `custom`. */
-  rosterGlowCustom: string
-  /** Hex used when secondary glow is `custom`. */
-  rosterGlowCustomSecondary: string
   /** Booking request page (`/booking`) headline. */
   bookingTitle: string
   /** Booking request page intro copy. */
@@ -262,7 +243,7 @@ export type SiteContent = {
   bookingTreatments: BookingTreatmentSetting[]
   /** Public phone number (footer + contact). */
   phoneNumber: string
-  /** WhatsApp number for artist CTAs and footer (display or E.164). */
+  /** WhatsApp number for contact buttons and footer (display or E.164). */
   whatsappNumber: string
   /** FAQ page (`/faq`) headline. */
   faqTitle: string
@@ -304,7 +285,6 @@ export type SiteContent = {
 export type CmsContent = {
   site: SiteContent
   team: TeamMember[]
-  artists: Artist[]
 }
 
 /** Site/team defaults without the seed roster — safe on the public bundle. */
@@ -346,11 +326,6 @@ export function createDefaultSiteContent(): SiteContent {
     logoUrl: '',
     copyrightText: '',
     teamVisible: true,
-    rosterDesktopColumns: 4,
-    rosterGlowPreset: DEFAULT_ROSTER_GLOW_PRESET,
-    rosterGlowSecondary: DEFAULT_ROSTER_GLOW_SECONDARY,
-    rosterGlowCustom: DEFAULT_ROSTER_GLOW_CUSTOM,
-    rosterGlowCustomSecondary: '#a8487a',
     bookingTitle: 'Booking Request',
     bookingIntro: "Send us your booking request and we'll get back to you.",
     bookingVisible: true,
@@ -388,15 +363,12 @@ export function loadStoredContent(): CmsContent | null {
   if (!raw) return null
   try {
     const parsed = JSON.parse(raw) as CmsContent
-    if (!parsed?.site || !Array.isArray(parsed.artists) || !Array.isArray(parsed.team)) {
+    if (!parsed?.site || !Array.isArray(parsed.team)) {
       return null
     }
     return {
-      ...parsed,
       site: normalizeSiteContent(parsed.site),
-      artists: stripLeftoverMusicArtists(parsed.artists).map((artist) =>
-        withArtDirection(artist),
-      ),
+      team: parsed.team,
     }
   } catch {
     return null
@@ -411,16 +383,9 @@ export function loadStoredContentUpdatedAt(): number {
 
 export function persistContent(
   content: CmsContent,
-  options?: { persistArtists?: boolean; updatedAt?: number },
+  options?: { updatedAt?: number },
 ) {
-  const persistArtists = options?.persistArtists !== false
-  const payload: CmsContent = persistArtists
-    ? content
-    : {
-        site: content.site,
-        team: content.team,
-        artists: [],
-      }
+  const payload: CmsContent = { site: content.site, team: content.team }
   storageSet(CMS_STORAGE_KEY, JSON.stringify(payload))
   storageSet(CMS_CONTENT_TS_KEY, String(options?.updatedAt ?? Date.now()))
 }

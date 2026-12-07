@@ -109,17 +109,9 @@ try {
     console.log('Session:', data.session ? 'active' : 'none (expected)')
   }
 
-  // Optional schema probe — does not fail the check if tables are missing yet
-  const artists = await supabase.from('artists').select('id', { count: 'exact', head: true })
-  if (artists.error) {
-    console.log(
-      'artists table probe:',
-      artists.error.message,
-      '(run the Phase 1 migration if this errors)',
-    )
-  } else {
-    console.log('artists table probe: ok (count', artists.count ?? 0, ')')
-  }
+  // Optional schema probe — does not fail the check if the document is missing yet
+  const doc = await supabase.schema('tzjill').from('site_document').select('id', { count: 'exact', head: true })
+  console.log('site_document probe:', doc.error ? doc.error.message : `ok (count ${doc.count ?? 0})`)
 } catch (err) {
   console.log('Connection status: failed')
   console.log('Error:', err instanceof Error ? err.message : String(err))

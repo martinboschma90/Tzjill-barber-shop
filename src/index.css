@@ -365,63 +365,6 @@
       font-size: 0.8125rem;
     }
   }
-
-  /* Roster campaign crop — slight grade so mixed source photos read as one set */
-  .artist-card__img {
-    filter: brightness(0.96) contrast(1.05) saturate(0.94);
-  }
-
-  /* clip-path keeps rounded corners even when photos use transform/filter */
-  .artist-card {
-    border-radius: var(--radius-card);
-    overflow: hidden;
-    clip-path: inset(0 round var(--radius-card));
-  }
-}
-
-/* Superform-style flowing glow — outside Tailwind layers so it always ships.
-   Color stops come from CMS via --artist-card-glow (inline on the card). */
-.artist-card__glow {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  height: 64%;
-  z-index: 1;
-  pointer-events: none;
-  opacity: 0.18;
-  background: var(
-    --artist-card-glow,
-    linear-gradient(45deg, #ffffff, #d4d4d4, #737373, #3a3a3a, #1c1b19)
-  );
-  background-size: 300% 100%;
-  mix-blend-mode: screen;
-  filter: saturate(1.2);
-  -webkit-mask-image: linear-gradient(
-    to top,
-    #000 0%,
-    #000 48%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(to top, #000 0%, #000 48%, transparent 100%);
-  transition: opacity 0.6s ease;
-}
-
-.artist-card:hover .artist-card__glow,
-.artist-card:focus-visible .artist-card__glow {
-  opacity: 0.95;
-  animation: artistCardGlowFlow 12s ease infinite;
-}
-
-@keyframes artistCardGlowFlow {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
 }
 
 @keyframes brand-mark-spin {
@@ -436,11 +379,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .brand-mark-spin {
-    animation: none;
-  }
-
-  .artist-card:hover .artist-card__glow,
-  .artist-card:focus-visible .artist-card__glow {
     animation: none;
   }
 }
@@ -590,18 +528,6 @@ html:has(.cms-layout) #root {
   color: #737373;
 }
 
-[data-cms-theme='dark'] .cms-artist-editor [class~='text-ink'] {
-  color: #f5f5f5;
-}
-
-[data-cms-theme='dark'] .cms-artist-editor [class*='text-ink/'] {
-  color: #a3a3a3;
-}
-
-[data-cms-theme='dark'] .cms-artist-editor [class*='border-ink/'] {
-  border-color: #363636;
-}
-
 [data-cms-theme='dark'] .border-neutral-200,
 [data-cms-theme='dark'] .border-neutral-200\/70,
 [data-cms-theme='dark'] .border-neutral-200\/80,
@@ -613,8 +539,7 @@ html:has(.cms-layout) #root {
   background-color: #101010;
 }
 
-[data-cms-theme='dark'] .cms-page-tabs,
-[data-cms-theme='dark'] .cms-artist-tabs {
+[data-cms-theme='dark'] .cms-page-tabs {
   background-color: #090909;
 }
 

@@ -8,7 +8,7 @@ import {
 } from 'lucide-react'
 import { useCms } from '@/cms/CmsProvider'
 import type { FaqCategory, FaqItem } from '@/cms/content'
-import { ArtistVisibilityToggle } from '@/cms/editors/ArtistVisibilityToggle'
+import { VisibilityToggle } from '@/cms/editors/VisibilityToggle'
 import { EditorSection, Field, TextArea, TextInput } from '@/cms/fields'
 import {
   Card,
@@ -115,7 +115,7 @@ export function FaqEditor() {
                       : 'Verborgen en niet publiek bereikbaar'}
                   </p>
                 </div>
-                <ArtistVisibilityToggle
+                <VisibilityToggle
                   visible={site.faqVisible !== false}
                   onChange={(faqVisible) =>
                     setSite((s) => ({ ...s, faqVisible }))
@@ -216,7 +216,7 @@ export function FaqEditor() {
               </button>
 
               <ChevronDown className="h-4 w-4 shrink-0 text-neutral-400" />
-              <ArtistVisibilityToggle
+              <VisibilityToggle
                 compact
                 visible={item.visible}
                 onChange={(visible) =>
@@ -573,7 +573,7 @@ function VisibilityRow({
           Verborgen inhoud blijft in het CMS bewaard.
         </p>
       </div>
-      <ArtistVisibilityToggle visible={visible} onChange={onChange} />
+      <VisibilityToggle visible={visible} onChange={onChange} />
     </div>
   )
 }

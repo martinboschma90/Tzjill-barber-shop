@@ -32,7 +32,7 @@ export default async function handler(req, res) {
   previousSince.setUTCDate(previousSince.getUTCDate() - days)
 
   try {
-    const [totals, previous, trend, pages, artists, referrers, countries, cities, devices, countryArtists] =
+    const [totals, previous, trend, pages, referrers, countries, cities, devices] =
       await Promise.all([
         queryVercel('count', { since, until }),
         queryVercel('count', { since: previousSince, until: previousUntil }),
@@ -43,13 +43,6 @@ export default async function handler(req, res) {
           by: 'requestPath',
           limit: 30,
         }),
-        queryVercel('aggregate', {
-          since,
-          until,
-          by: 'requestPath',
-          limit: 12,
-          filter: "startswith(requestPath,'/artists')",
-        }).catch(() => ({ data: [] })),
         queryVercel('aggregate', {
           since,
           until,
@@ -64,13 +57,6 @@ export default async function handler(req, res) {
           by: 'deviceType',
           limit: 6,
         }),
-        queryVercel('aggregate', {
-          since,
-          until,
-          by: ['country', 'requestPath'],
-          limit: 40,
-          filter: "startswith(requestPath,'/artists')",
-        }).catch(() => ({ data: [] })),
       ])
 
     res.setHeader('Cache-Control', 'private, max-age=300')
@@ -84,14 +70,12 @@ export default async function handler(req, res) {
       previous: previous.data,
       trend: trend.data,
       pages: pages.data,
-      artists: artists.data,
       referrers: referrers.data,
       channels: summarizeChannels(referrers.data),
       countries: countries.data,
       cities: cities.data,
       citiesSource: cities.source,
       devices: devices.data,
-      countryArtists: countryArtists.data,
     })
   } catch (error) {
     return json(res, error.status || 502, {

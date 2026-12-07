@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { json, isAllowedRequest, rateLimit, setCors } from './http-security.mjs'
-import { sendBookingEmail } from './booking-request-lib.mjs'
+import { sendMail } from './mail-lib.mjs'
 import { schemaHeaders } from './supabase-schema.mjs'
 
 export function validateMessage(body) {
@@ -39,7 +39,7 @@ export default async function handler(req, res) {
     const subject = newsletter ? 'Nieuwsbrief Tzjill — aanmelding' : `Contact Tzjill — ${body.name.trim()}`
     const text = newsletter ? `Aanmelding nieuwsbrief\nE-mail: ${email}\nToestemming: ja` : `Naam: ${body.name.trim()}\nE-mail: ${email}\nTelefoon: ${String(body.phone || '').trim()}\n\n${body.message.trim()}`
     const requestId = /^[a-f0-9-]{36}$/i.test(body.requestId || '') ? body.requestId : randomUUID()
-    const result = await sendBookingEmail({ subject, text, replyTo: email, to: await inboxAddress(), idempotencyKey: `message-${requestId}` })
+    const result = await sendMail({ subject, text, replyTo: email, to: await inboxAddress(), idempotencyKey: `message-${requestId}` })
     if (!result.ok) return json(res, 502, { error: 'Verzenden lukt nu niet. Probeer opnieuw of mail de salon.' })
     return json(res, 200, { ok: true })
   } catch { return json(res, 500, { error: 'Verzenden mislukt. Je bericht staat nog in het formulier.' }) }

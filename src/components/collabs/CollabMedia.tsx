@@ -12,7 +12,7 @@ import {
   pauseVideo,
   releaseVideo,
   requestPlay,
-} from '@/components/artists/videoPlayback'
+} from '@/lib/videoPlayback'
 
 function canPlayInThisBrowser(url?: string) {
   if (!url) return false
@@ -31,7 +31,7 @@ type CollabMediaProps = {
 }
 
 /**
- * Editorial still + muted loop. Reuses artist iOS playback helpers
+ * Editorial still + muted loop. Reuses the shared iOS playback helpers
  * (playsinline / mute / single active clip) so offscreen slides pause.
  */
 export function CollabMedia({

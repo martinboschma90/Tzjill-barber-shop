@@ -1,9 +1,7 @@
 import type { CmsContent } from '@/cms/content'
 import { FALLBACK_PUBLIC_SITE_URL } from '@/lib/publicSiteUrl'
 import type { ContentSyncStatus } from '@/cms/CmsContext'
-import { getArtistStatus } from '@/cms/artistVisibility'
-import { normalizeArtistVideos } from '@/cms/artistVideos'
-import { countUnsyncedMediaUrls } from '@/cms/media/migrateLocalMedia'
+import { countUnsyncedMediaUrls } from '@/cms/media/mediaRefs'
 import {
   vitalRating,
   type LiveSiteSnapshot,
@@ -33,7 +31,6 @@ export type HealthRuntime = {
   savedAt: number | null
   contentSyncStatus: ContentSyncStatus
   needsPublish?: boolean
-  artistSyncError: string | null
   siteSyncError: string | null
   dirtyCount: number
   live?: LiveSiteSnapshot | null
@@ -43,7 +40,7 @@ export type SiteHealth = {
   score: number
   seoScore: number
   pagesScore: number
-  artistsScore: number
+  contentScore: number
   performanceScore: number
   stabilityScore: number
   errorsScore: number
@@ -81,12 +78,11 @@ export function assessSiteHealth(
   runtime: HealthRuntime = {
     savedAt: null,
     contentSyncStatus: 'live',
-    artistSyncError: null,
     siteSyncError: null,
     dirtyCount: 0,
   },
 ): SiteHealth {
-  const { site, artists } = content
+  const { site, team } = content
   const checkedAt = Date.now()
   const url = (site.publicSiteUrl || FALLBACK_PUBLIC_SITE_URL).trim()
   const https = /^https:\/\//i.test(url) && !/localhost|127\.0\.0\.1/i.test(url)
@@ -94,7 +90,6 @@ export function assessSiteHealth(
   const faqItems = (site.faqCategories || []).flatMap((cat) =>
     cat.visible === false ? [] : cat.items.filter((item) => item.visible !== false),
   )
-  const published = artists.filter((artist) => getArtistStatus(artist) === 'published')
   const unsynced = countUnsyncedMediaUrls(content)
 
   const seoChecks: HealthCheck[] = [
@@ -165,11 +160,11 @@ export function assessSiteHealth(
       score: scoreOf([
         { ok: (site.tagline || '').trim().length > 12, weight: 1 },
         { ok: site.homeHeroVisible !== false, weight: 1 },
-        { ok: published.length > 0, weight: 1 },
+        { ok: (site.treatments || []).length > 0, weight: 1 },
       ]),
       issues: [
         ...(site.tagline || '').trim().length > 12 ? [] : ['Tagline ontbreekt'],
-        ...(published.length ? [] : ['Geen gepubliceerde artiesten']),
+        ...((site.treatments || []).length ? [] : ['Geen behandelingen op de homepage']),
       ],
     },
     {
@@ -227,21 +222,6 @@ export function assessSiteHealth(
     },
   ]
 
-  const withBio = published.filter((a) => (a.bio || '').trim().length > 40).length
-  const withImage = published.filter((a) => Boolean(a.imageUrl?.trim())).length
-  const withAlt = published.filter((a) => (a.imageAlt || '').trim().length > 3).length
-  const draftCount = artists.length - published.length
-
-  const videos = published.flatMap((artist) =>
-    normalizeArtistVideos(artist).map((video) => ({ artist, video })),
-  )
-  const videosWithoutClip = videos.filter((item) => !item.video.clipUrl?.trim()).length
-  const videosWithoutPoster = videos.filter((item) => !item.video.posterUrl?.trim()).length
-  const clipRatioOk =
-    videos.length === 0 || videosWithoutClip / videos.length <= 0.35
-  const posterRatioOk =
-    videos.length === 0 || videosWithoutPoster / videos.length <= 0.5
-
   const ageMs = runtime.savedAt ? checkedAt - runtime.savedAt : 0
   const stale =
     Boolean(runtime.savedAt) &&
@@ -251,49 +231,49 @@ export function assessSiteHealth(
     runtime.contentSyncStatus === 'draft_saved' ||
     runtime.needsPublish ||
     runtime.dirtyCount > 0
-  const hasArtistError = Boolean(runtime.artistSyncError)
   const hasSiteError = Boolean(runtime.siteSyncError)
 
   const updateHint = !runtime.savedAt
     ? 'Nog geen opslagmoment — health volgt de huidige CMS-staat.'
     : stale
-      ? `Content is ${Math.floor(ageMs / 86400000)} dagen oud. Werk pagina’s of artiesten bij.`
+      ? `Content is ${Math.floor(ageMs / 86400000)} dagen oud. Werk de pagina’s bij.`
       : pending
         ? 'Er staat concept-klaar werk — zet live of werk verder bij.'
         : 'Content is recent bijgewerkt.'
 
-  const artistChecks: HealthCheck[] = [
+  const namedTeam = team.filter((member) => member.name.trim())
+  const teamWithPhoto = namedTeam.filter((member) => member.imageUrl.trim()).length
+  const reviews = (site.reviews || []).filter((review) => review.quote.trim())
+  const contentChecks: HealthCheck[] = [
     {
-      id: 'published',
-      label: 'Muziekroster',
-      ok: true,
-      weight: 16,
-      hint: published.length
-        ? undefined
-        : 'Geen muziekartiesten — Tzjill is barber-only.',
-      to: '/cms/team',
-    },
-    {
-      id: 'bios',
-      label: 'Bio’s',
-      ok: published.length === 0 || withBio / published.length >= 0.7,
+      id: 'team',
+      label: 'Team',
+      ok: namedTeam.length > 0 || site.teamVisible === false,
       weight: 12,
-      hint:
-        published.length && withBio / published.length < 0.7
-          ? `${withBio}/${published.length} bio’s zijn gevuld.`
-          : undefined,
+      hint: namedTeam.length || site.teamVisible === false ? undefined : 'Nog geen barbers in het team.',
       to: '/cms/team',
     },
     {
-      id: 'alts',
-      label: 'Afbeelding-alt',
-      ok: published.length === 0 || withAlt / published.length >= 0.7,
+      id: 'team-photos',
+      label: 'Teamfoto’s',
+      ok: namedTeam.length === 0 || teamWithPhoto / namedTeam.length >= 0.8,
       weight: 8,
       hint:
-        published.length && withAlt / published.length < 0.7
-          ? `${withAlt}/${published.length} met alt-tekst.`
+        namedTeam.length && teamWithPhoto / namedTeam.length < 0.8
+          ? `${teamWithPhoto}/${namedTeam.length} barbers met foto.`
           : undefined,
       to: '/cms/team',
+    },
+    {
+      id: 'reviews',
+      label: 'Reviews',
+      ok: site.reviewsVisible === false || reviews.length >= 3,
+      weight: 10,
+      hint:
+        site.reviewsVisible !== false && reviews.length < 3
+          ? `${reviews.length} reviews — toon er minstens 3.`
+          : undefined,
+      to: '/cms/home',
     },
     {
       id: 'media',
@@ -326,39 +306,12 @@ export function assessSiteHealth(
       to: '/cms/media',
     },
     {
-      id: 'perf-clips',
-      label: 'Video-clips',
-      ok: clipRatioOk,
-      weight: 32,
-      hint: clipRatioOk
-        ? undefined
-        : `${videosWithoutClip}/${videos.length} video’s zonder clip — live speelt alleen clips, geen originelen.`,
-      to: '/cms/artists',
-    },
-    {
-      id: 'perf-posters',
-      label: 'Video-posters',
-      ok: posterRatioOk,
-      weight: 16,
-      hint: posterRatioOk
-        ? undefined
-        : `${videosWithoutPoster} video’s zonder poster.`,
-      to: '/cms/artists',
-    },
-    {
       id: 'perf-https',
       label: 'HTTPS',
       ok: https,
       weight: 14,
       hint: https ? undefined : 'Publieke URL is geen https.',
       to: '/cms/settings',
-    },
-    {
-      id: 'perf-images',
-      label: 'Artiest-beelden',
-      ok: published.length === 0 || withImage / published.length >= 0.9,
-      weight: 10,
-      to: '/cms/artists',
     },
     ...livePerformanceChecks(runtime.live),
   ]
@@ -373,23 +326,11 @@ export function assessSiteHealth(
       to: '/cms/settings',
     },
     {
-      id: 'stab-artist-sync',
-      label: 'Artiest-sync',
-      ok: !hasArtistError,
-      weight: 34,
-      hint: runtime.artistSyncError || undefined,
-      to: '/cms/artists',
-    },
-    {
       id: 'stab-pending',
       label: 'Geen wachtende sync',
       ok: !pending,
       weight: 16,
-      hint: pending
-        ? runtime.dirtyCount
-          ? `${runtime.dirtyCount} artiest(en) nog niet opgeslagen.`
-          : 'Site-content wacht op sync.'
-        : undefined,
+      hint: pending ? 'Site-content wacht op sync.' : undefined,
     },
     {
       id: 'stab-fresh',
@@ -419,14 +360,6 @@ export function assessSiteHealth(
       weight: 40,
       hint: runtime.siteSyncError || undefined,
       to: '/cms/settings',
-    },
-    {
-      id: 'err-artist',
-      label: 'Artiest-fout',
-      ok: !hasArtistError,
-      weight: 40,
-      hint: runtime.artistSyncError || undefined,
-      to: '/cms/artists',
     },
     {
       id: 'err-media',
@@ -461,7 +394,7 @@ export function assessSiteHealth(
   const checks = [
     ...seoChecks,
     ...pageChecks,
-    ...artistChecks,
+    ...contentChecks,
     ...performanceChecks,
     ...stabilityChecks,
     ...errorChecks,
@@ -470,14 +403,7 @@ export function assessSiteHealth(
   const pagesScore = Math.round(
     pages.reduce((sum, page) => sum + page.score, 0) / Math.max(1, pages.length),
   )
-  const artistsScore = scoreOf([
-    ...artistChecks,
-    {
-      ok: published.length > 0 && withImage / published.length >= 0.9,
-      weight: 8,
-    },
-    { ok: draftCount <= 2, weight: 4 },
-  ])
+  const contentScore = scoreOf(contentChecks)
   const performanceScore = scoreOf(performanceChecks)
   const stabilityScore = scoreOf(stabilityChecks)
   const errorsScore = scoreOf(errorChecks)
@@ -487,7 +413,7 @@ export function assessSiteHealth(
     score,
     seoScore,
     pagesScore,
-    artistsScore,
+    contentScore,
     performanceScore,
     stabilityScore,
     errorsScore,

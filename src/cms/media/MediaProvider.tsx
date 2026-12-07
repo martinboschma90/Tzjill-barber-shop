@@ -289,7 +289,7 @@ export function MediaProvider({ children }: { children: ReactNode }) {
       startTime: number
       duration: number
     }) => {
-      const pendingName = `${baseName(name || 'artist-video')}-clip`
+      const pendingName = `${baseName(name || 'video')}-clip`
       setUploading({
         fileName: `${pendingName}.mp4`,
         stage: 'reading',
@@ -300,7 +300,7 @@ export function MediaProvider({ children }: { children: ReactNode }) {
         const response = await fetch(sourceUrl)
         if (!response.ok) throw new Error('De originele video kon niet worden geopend.')
         const sourceBlob = await response.blob()
-        const sourceFile = new File([sourceBlob], name || 'artist-video.mp4', {
+        const sourceFile = new File([sourceBlob], name || 'video.mp4', {
           type: sourceBlob.type || 'video/mp4',
         })
 
@@ -380,7 +380,7 @@ export function MediaProvider({ children }: { children: ReactNode }) {
       name: string
       atTime?: number
     }) => {
-      const pendingName = `${baseName(name || 'artist-video')}-poster`
+      const pendingName = `${baseName(name || 'video')}-poster`
       setUploading({
         fileName: `${pendingName}.webp`,
         stage: 'converting',

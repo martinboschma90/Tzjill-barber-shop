@@ -18,10 +18,6 @@ const Analytics = lazy(() =>
   import('@vercel/analytics/react').then((m) => ({ default: m.Analytics })),
 )
 
-const ArtistPage = lazy(() =>
-  import('@/pages/ArtistPage').then((m) => ({ default: m.ArtistPage })),
-)
-
 const AboutPage = lazy(() =>
   import('@/pages/AboutPage').then((m) => ({ default: m.AboutPage })),
 )
@@ -97,8 +93,7 @@ function PublicApp() {
         <SplashGate onReady={dismissSplash} />
         <Routes>
           <Route path="/" element={<HomePage />} />
-          <Route path="/artists" element={<Navigate to="/" replace />} />
-          <Route path="/artists/:slug" element={<ArtistPage />} />
+          <Route path="/artists/*" element={<Navigate to="/team" replace />} />
           <Route path="/about" element={<Navigate to="/over-ons" replace />} />
           <Route path="/over-ons" element={<AboutPage />} />
           <Route path="/menu" element={<Navigate to="/prijzen" replace />} />

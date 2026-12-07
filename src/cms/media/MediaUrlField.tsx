@@ -189,7 +189,7 @@ export function MediaUrlField({
               const created = await uploadFiles([file])
               const asset = created[0]
               if (asset) {
-                // Prefer public Storage URL so artist pages work outside this browser
+                // Prefer public Storage URL so pages work outside this browser
                 onChange(asset.publicUrl || toMediaRef(asset.id))
               }
             } catch (err) {

@@ -1,4 +1,4 @@
-type ArtistVisibilityToggleProps = {
+type VisibilityToggleProps = {
   visible: boolean
   onChange: (visible: boolean) => void
   compact?: boolean
@@ -6,14 +6,14 @@ type ArtistVisibilityToggleProps = {
   offLabel?: string
 }
 
-/** Toggle public visibility of an artist on roster + artist page. */
-export function ArtistVisibilityToggle({
+/** Toggle whether a section or item is visible on the public site. */
+export function VisibilityToggle({
   visible,
   onChange,
   compact = false,
   onLabel = 'Live',
   offLabel = 'Verborgen',
-}: ArtistVisibilityToggleProps) {
+}: VisibilityToggleProps) {
   return (
     <button
       type="button"

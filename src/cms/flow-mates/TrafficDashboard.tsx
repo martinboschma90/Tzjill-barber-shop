@@ -3,19 +3,14 @@ import {
   Activity,
   ArrowDownRight,
   ArrowUpRight,
-  CalendarDays,
   MapPin,
   MonitorSmartphone,
   MousePointer2,
-  Percent,
   Radio,
   RefreshCw,
-  Star,
   Users,
 } from 'lucide-react'
 import { useAuth } from '@/cms/auth/AuthProvider'
-import { useCms } from '@/cms/CmsProvider'
-import { fetchBookingRequestsSince } from '@/cms/api/bookingRequests'
 import type { LiveSiteSnapshot } from '@/cms/flow-mates/liveSite'
 import type { MapDot } from '@/cms/flow-mates/WorldTrafficMap'
 import {
@@ -49,14 +44,12 @@ type TrafficData = {
   previous: { pageviews: number; visitors: number }
   trend: MetricRow[]
   pages: MetricRow[]
-  artists: MetricRow[]
   referrers: MetricRow[]
   channels?: ChannelCounts
   countries: MetricRow[]
   cities: MetricRow[]
   citiesSource?: string | null
   devices: MetricRow[]
-  countryArtists: MetricRow[]
 }
 
 const periods = [7, 30, 90] as const
@@ -127,22 +120,17 @@ const deviceNames: Record<string, string> = {
   tablet: 'Tablet',
 }
 
-function artistSlugFromPath(path?: string) {
-  const match = path?.match(/^\/artists\/([^/?#]+)/i)
-  return match?.[1] ? decodeURIComponent(match[1]).toLowerCase() : null
-}
-
-function pageTitle(path: string | undefined, artistNames: Map<string, string>) {
+function pageTitle(path: string | undefined) {
   const raw = (path || '/').split('?')[0] || '/'
   if (raw === '/') return 'Home'
-  const slug = artistSlugFromPath(raw)
-  if (slug) return artistNames.get(slug) || slug
   const labels: Record<string, string> = {
-    '/about': 'About',
+    '/over-ons': 'Over ons',
+    '/prijzen': 'Prijzen',
+    '/lookbook': 'Lookbook',
+    '/team': 'Team',
     '/contact': 'Contact',
-    '/booking': 'Booking',
+    '/booking': 'Afspraak',
     '/faq': 'FAQ',
-    '/artists': 'Artiesten',
   }
   return labels[raw] || raw.replace(/^\//, '') || 'Pagina'
 }
@@ -190,7 +178,6 @@ export function TrafficDashboard({
   compact?: boolean
 } = {}) {
   const { session } = useAuth()
-  const { content } = useCms()
   const [days, setDays] = useState<(typeof periods)[number]>(30)
   const [data, setData] = useState<TrafficData | null>(null)
   const [loading, setLoading] = useState(true)
@@ -198,9 +185,6 @@ export function TrafficDashboard({
   const [reloadKey, setReloadKey] = useState(0)
   const [pageSort, setPageSort] = useState<PageSort>('pageviews')
   const [pageDir, setPageDir] = useState<'asc' | 'desc'>('desc')
-  const [monthBookings, setMonthBookings] = useState(0)
-  const [topBookedArtist, setTopBookedArtist] = useState('—')
-  const [bookingCities, setBookingCities] = useState<{ city: string; count: number }[]>([])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -232,14 +216,12 @@ export function TrafficDashboard({
           },
           trend: asList(payload.trend),
           pages: asList(payload.pages),
-          artists: asList(payload.artists),
           referrers: asList(payload.referrers),
           channels: payload.channels,
           countries: asList(payload.countries),
           cities: asList(payload.cities),
           citiesSource: payload.citiesSource || null,
           devices: asList(payload.devices),
-          countryArtists: asList(payload.countryArtists),
         }
         return next
       })
@@ -256,92 +238,14 @@ export function TrafficDashboard({
     return () => controller.abort()
   }, [days, reloadKey, session?.access_token])
 
-  useEffect(() => {
-    const start = new Date()
-    start.setDate(1)
-    start.setHours(0, 0, 0, 0)
-    void fetchBookingRequestsSince(start.toISOString()).then((rows) => {
-      setMonthBookings(rows.length)
-      const counts = new Map<string, number>()
-      const cities = new Map<string, number>()
-      for (const row of rows) {
-        const city = row.city?.trim()
-        if (city) cities.set(city, (cities.get(city) || 0) + 1)
-        for (const artist of row.artists) {
-          const name = artist.name?.trim()
-          if (!name) continue
-          counts.set(name, (counts.get(name) || 0) + 1)
-        }
-      }
-      const top = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]
-      setTopBookedArtist(top?.[0] || '—')
-      setBookingCities(
-        [...cities.entries()]
-          .sort((a, b) => b[1] - a[1])
-          .slice(0, 8)
-          .map(([city, count]) => ({ city, count })),
-      )
-    })
-  }, [reloadKey])
-
-  const artistNames = useMemo(() => {
-    const map = new Map<string, string>()
-    const artists = Array.isArray(content.artists) ? content.artists : []
-    for (const artist of artists) {
-      if (artist?.slug) map.set(artist.slug.toLowerCase(), artist.name)
-    }
-    return map
-  }, [content.artists])
-
-  const topArtists = useMemo(() => {
-    const merged = new Map<string, MetricRow>()
-    for (const row of [...(data?.artists ?? []), ...(data?.pages ?? [])]) {
-      const slug = artistSlugFromPath(row.requestPath)
-      if (!slug) continue
-      const current = merged.get(slug)
-      merged.set(slug, {
-        requestPath: `/artists/${slug}`,
-        pageviews: (current?.pageviews || 0) + (row.pageviews || 0),
-        visitors: (current?.visitors || 0) + (row.visitors || 0),
-      })
-    }
-    return [...merged.values()].sort((a, b) => b.pageviews - a.pageviews).slice(0, 5)
-  }, [data])
-
-  const countryCards = useMemo(() => {
-    const artistsByCountry = new Map<string, { name: string; pageviews: number }[]>()
-    for (const row of data?.countryArtists ?? []) {
-      const code = row.country?.toUpperCase()
-      const slug = artistSlugFromPath(row.requestPath)
-      if (!code || !slug) continue
-      const name = artistNames.get(slug) || slug
-      const list = artistsByCountry.get(code) ?? []
-      const existing = list.find((item) => item.name === name)
-      if (existing) existing.pageviews += row.pageviews || 0
-      else list.push({ name, pageviews: row.pageviews || 0 })
-      artistsByCountry.set(code, list)
-    }
-
-    const countries = (data?.countries ?? []).length
-      ? data?.countries ?? []
-      : [...artistsByCountry.keys()].map((country) => ({
-          country,
-          pageviews: 0,
-          visitors: 0,
-        }))
-
-    return countries.map((row) => {
-      const code = row.country?.toUpperCase() || ''
-      const artists = (artistsByCountry.get(code) ?? [])
-        .sort((a, b) => b.pageviews - a.pageviews)
-        .slice(0, 2)
-      return {
-        code,
+  const countryCards = useMemo(
+    () =>
+      (data?.countries ?? []).map((row) => ({
+        code: row.country?.toUpperCase() || '',
         pageviews: row.pageviews || 0,
-        artists,
-      }
-    })
-  }, [artistNames, data])
+      })),
+    [data],
+  )
 
   const sortedPages = useMemo(() => {
     const rows = [...(data?.pages ?? [])]
@@ -370,8 +274,6 @@ export function TrafficDashboard({
   const pageviews = data?.totals.pageviews || 0
   const returningShare = pageviews > 0 ? Math.max(0, 1 - visitors / pageviews) : 0
   const newShare = 1 - returningShare
-  const conversion =
-    visitors > 0 ? Math.min(100, (monthBookings / visitors) * 100) : null
 
   const maxCountry = Math.max(1, ...countryCards.map((row) => row.pageviews), 1)
   const cityRows = useMemo(() => {
@@ -390,9 +292,8 @@ export function TrafficDashboard({
         country: row.country?.toUpperCase() || '',
         pageviews: row.count,
       }))
-    if (fromRum.length) return fromRum.slice(0, 8)
-    return bookingCities.map((row) => ({ city: row.city, country: '', pageviews: row.count }))
-  }, [bookingCities, data, live])
+    return fromRum.slice(0, 8)
+  }, [data, live])
   const mapDots = useMemo(() => {
     const dots: MapDot[] = countryCards.flatMap((card) => {
       const xy = coordsForCountry(card.code)
@@ -408,7 +309,6 @@ export function TrafficDashboard({
           lat: xy[1],
           value: card.pageviews,
           kind: 'country' as const,
-          artists: card.artists.map((artist) => artist.name),
           cities: citiesHere,
         },
       ]
@@ -423,11 +323,6 @@ export function TrafficDashboard({
         lat: xy[1],
         value: Math.max(row.pageviews, 1),
         kind: 'city' as const,
-        artists: row.country
-          ? countryCards
-              .find((card) => card.code === row.country)
-              ?.artists.map((artist) => artist.name) ?? []
-          : [],
       })
     }
     return dots
@@ -540,7 +435,6 @@ export function TrafficDashboard({
                     key: card.code || 'unknown',
                     flag: countryFlag(card.code),
                     label: countryName(card.code),
-                    hint: card.artists.map((artist) => artist.name).join(' · '),
                     value: card.pageviews,
                     max: maxCountry,
                   }))}
@@ -565,16 +459,7 @@ export function TrafficDashboard({
               </div>
             </div>
 
-            <div className="grid sm:grid-cols-3">
-              <RankedList
-                title="Artiesten"
-                rows={topArtists}
-                label={(row) =>
-                  artistNames.get(artistSlugFromPath(row.requestPath) || '') ||
-                  artistSlugFromPath(row.requestPath) ||
-                  'Onbekend'
-                }
-              />
+            <div className="grid sm:grid-cols-2">
               <RankedList
                 title="Bronnen"
                 rows={data.referrers}
@@ -647,7 +532,7 @@ export function TrafficDashboard({
                             className="border-t border-neutral-100 hover:bg-neutral-50"
                           >
                             <td className="px-4 py-2.5 font-medium text-neutral-900">
-                              {pageTitle(path, artistNames)}
+                              {pageTitle(path)}
                             </td>
                             <td className="px-4 py-2.5 font-mono text-[11px] text-neutral-500">
                               {path}
@@ -672,30 +557,6 @@ export function TrafficDashboard({
           </DashBlock>
         </>
       ) : null}
-
-      <DashBlock
-        title="Booking aanvragen"
-        description="Aanvragen deze kalendermaand, uit Supabase."
-      >
-        <div className="grid gap-3 sm:grid-cols-3">
-          <InsightCard
-            icon={<CalendarDays className="h-4 w-4" />}
-            label="Aanvragen deze maand"
-            value={number(monthBookings)}
-          />
-          <InsightCard
-            icon={<Star className="h-4 w-4" />}
-            label="Meest aangevraagd"
-            value={topBookedArtist}
-          />
-          <InsightCard
-            icon={<Percent className="h-4 w-4" />}
-            label="Bezoeker → aanvraag"
-            value={conversion == null ? '—' : `${conversion.toFixed(1)}%`}
-            hint={visitors ? `op ${number(visitors)} bezoekers` : undefined}
-          />
-        </div>
-      </DashBlock>
 
       {!loading && !error && data ? (
         <>
@@ -764,31 +625,6 @@ function DashBlock({
       </div>
       {children}
     </section>
-  )
-}
-
-function InsightCard({
-  icon,
-  label,
-  value,
-  hint,
-}: {
-  icon: ReactNode
-  label: string
-  value: string
-  hint?: string
-}) {
-  return (
-    <div className="rounded-xl border border-neutral-200 bg-white px-3 py-3 text-neutral-900">
-      <div className="flex items-start justify-between gap-2">
-        <p className="text-[10px] font-semibold tracking-wider text-neutral-400 uppercase">{label}</p>
-        <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-neutral-100 text-neutral-500">
-          {icon}
-        </span>
-      </div>
-      <p className="mt-1 truncate text-xl font-semibold tracking-tight">{value}</p>
-      {hint ? <p className="mt-1 text-[11px] text-neutral-400">{hint}</p> : null}
-    </div>
   )
 }
 

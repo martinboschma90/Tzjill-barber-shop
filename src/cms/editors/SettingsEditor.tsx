@@ -4,7 +4,7 @@ import { Lock, UserPlus } from 'lucide-react'
 import { useAuth } from '@/cms/auth/AuthProvider'
 import { useCms } from '@/cms/CmsProvider'
 import { ResetContentModal } from '@/cms/editors/ResetContentModal'
-import { ArtistVisibilityToggle } from '@/cms/editors/ArtistVisibilityToggle'
+import { VisibilityToggle } from '@/cms/editors/VisibilityToggle'
 import { EditorSection, TextArea, TextInput } from '@/cms/fields'
 
 export function SettingsEditor() {
@@ -94,7 +94,7 @@ export function SettingsEditor() {
           <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-700">
             Zichtbaar in Google
           </p>
-          <ArtistVisibilityToggle
+          <VisibilityToggle
             visible={site.searchIndexing !== false}
             onLabel="Aan"
             offLabel="Uit"

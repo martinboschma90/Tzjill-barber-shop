@@ -4,7 +4,7 @@ import {
   teamMemberFromRow,
   teamMemberToInsert,
 } from '@/cms/mappers/team'
-import type { TeamMember } from '@/types/artist'
+import type { TeamMember } from '@/types/team'
 
 export type TeamReadResult = {
   team: TeamMember[]

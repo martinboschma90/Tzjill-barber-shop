@@ -1,4 +1,4 @@
-import { sendBookingEmail } from './booking-request-lib.mjs'
+import { sendMail } from './mail-lib.mjs'
 
 export function isValidPromoEmail(value) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || '').trim())
@@ -56,5 +56,5 @@ export async function sendPromoSignupEmail(payload) {
     process.env.PROMO_TO_EMAIL ||
     process.env.BOOKING_TO_EMAIL ||
     'info@tzjill.nl'
-  return sendBookingEmail({ subject, text, replyTo, to })
+  return sendMail({ subject, text, replyTo, to })
 }

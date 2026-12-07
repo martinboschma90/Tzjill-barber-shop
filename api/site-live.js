@@ -126,7 +126,7 @@ function resolveOrigin(raw) {
 }
 
 async function probeOrigin(origin) {
-  const paths = SPEED_PAGES.map((page) => (page.path === '/artists' ? '/' : page.path)).filter(
+  const paths = SPEED_PAGES.map((page) => page.path).filter(
     (path, index, all) => all.indexOf(path) === index,
   )
   const pages = []
@@ -299,7 +299,7 @@ function buildSpeedPages(probes, pageVitals, psi) {
   const probeByPath = new Map((probes || []).map((page) => [page.path, page]))
   return SPEED_PAGES.map((page) => {
     const rum = pageVitals?.[page.path] || {}
-    const probe = probeByPath.get(page.path === '/artists' ? '/' : page.path)
+    const probe = probeByPath.get(page.path)
     const ttfb = rum.ttfb ?? probe?.ttfbMs ?? null
     const lcp = page.path === '/' && psi?.lcp != null ? psi.lcp : rum.lcp ?? null
     const inp = page.path === '/' && psi?.inp != null ? psi.inp : rum.inp ?? null

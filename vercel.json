@@ -61,10 +61,6 @@
     {
       "source": "/admin/:path*",
       "destination": "/index.html"
-    },
-    {
-      "source": "/artists/:slug",
-      "destination": "/index.html"
     }
   ],
   "headers": [
@@ -187,8 +183,8 @@
       "permanent": true
     },
     {
-      "source": "/artists",
-      "destination": "/",
+      "source": "/artists/:path*",
+      "destination": "/team",
       "permanent": true
     },
     {

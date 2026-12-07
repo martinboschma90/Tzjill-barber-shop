@@ -92,7 +92,7 @@ describe('public content snapshot', () => {
 
   it('stays clean if the same published blob is projected again after a CMS save', () => {
     const first = publicSnapshot({ site: PUBLISHED_FAQ, team: [], artists: [] })
-    const again = publicSnapshot({ site: first.site, team: first.team, artists: first.artists })
+    const again = publicSnapshot({ site: first.site, team: first.team })
     expect(visitorCopy(again.site)).not.toMatch(/salonhub/i)
     expect(again.site.faqCategories[1].items[0].answer).toMatch(/kids-behandeling/i)
     expect(again.site.bookingTreatments[0].salonhubTreatmentId).toBe('66')

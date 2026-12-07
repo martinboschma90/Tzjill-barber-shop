@@ -14,9 +14,8 @@ import {
 import { normalizeSiteContent } from '@/cms/mappers/site'
 import { isSupabaseConfigured } from '@/lib/supabaseEnv'
 import { storageGet, storageSet } from '@/lib/safeStorage'
-import { createBlankArtist } from '@/cms/createArtist'
 import { team as defaultTeam } from '@/data/site'
-import type { TeamMember } from '@/types/artist'
+import type { TeamMember } from '@/types/team'
 
 const PLACEHOLDER_TEAM_NAMES = new Set(['niels', 'daan', 'sem'])
 
@@ -54,7 +53,6 @@ function initialPublicContent(): CmsContent {
   return {
     site: siteLooksValid ? normalizeSiteContent(site) : createDefaultSiteContent(),
     team: publicTeam(team),
-    artists: [],
   }
 }
 
@@ -100,25 +98,12 @@ export function PublicContentProvider({ children }: { children: ReactNode }) {
       publishedAt: null,
       contentSyncStatus: 'live' as const,
       needsPublish: false,
-      artistSyncError: null,
       siteSyncError: null,
-      dirtyArtistIds: new Set<string>(),
-      artistSaving: false,
       setSite: () => undefined,
       setTeam: () => undefined,
-      setArtists: () => undefined,
-      updateArtist: () => undefined,
-      addArtist: (name: string) => createBlankArtist(name, []),
-      removeArtist: () => undefined,
-      saveArtist: noopAsync,
       saveDraft: noopAsync,
       publishLive: noopAsync,
-      publishArtist: noopAsync,
-      unpublishArtist: noopAsync,
       resetContent: () => undefined,
-      getArtistBySlug: (slug: string) =>
-        content.artists.find((a) => a.slug === slug),
-      isArtistDirty: () => false,
     }),
     [content],
   )

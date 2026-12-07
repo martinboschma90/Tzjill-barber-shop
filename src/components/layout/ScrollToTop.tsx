@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
-import { releaseAllPlayingVideos } from '@/components/artists/videoPlayback'
+import { releaseAllPlayingVideos } from '@/lib/videoPlayback'
 
 /** Reset scroll on route change; honour hash targets when present. */
 export function ScrollToTop() {

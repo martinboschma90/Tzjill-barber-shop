@@ -10,11 +10,4 @@ interface ImportMeta {
   readonly env: ImportMetaEnv
 }
 
-interface TzjillPublicBoot {
-  cached: unknown
-  promise: Promise<unknown>
-}
 
-interface Window {
-  __TZJILL_BOOT__?: TzjillPublicBoot
-}

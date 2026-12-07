@@ -4,11 +4,10 @@ import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'path'
-import { bookingRequestPlugin } from './vite-plugin-booking-request.js'
 import { salonhubPlugin } from './vite-plugin-salonhub.ts'
 import { promoSignupPlugin } from './vite-plugin-promo-signup.ts'
 import { cmsUsersPlugin } from './vite-plugin-cms-users.ts'
-import { publicBootPlugin } from './vite-plugin-public-boot.ts'
+import { supabasePreconnectPlugin } from './vite-plugin-supabase-preconnect.ts'
 import { seoOriginPlugin } from './vite-plugin-seo-origin.ts'
 import { siteLivePlugin } from './vite-plugin-site-live.ts'
 
@@ -21,13 +20,12 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       tailwindcss(),
-      bookingRequestPlugin(),
       salonhubPlugin(),
       promoSignupPlugin(),
       messagePlugin(),
       publicApiPlugin(),
       cmsUsersPlugin(env),
-      publicBootPlugin(env),
+      supabasePreconnectPlugin(env),
       seoOriginPlugin(env),
       siteLivePlugin(env),
     ],
