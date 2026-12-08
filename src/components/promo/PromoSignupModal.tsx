@@ -2,6 +2,7 @@ import { popupDefaults } from '@/cms/popupDefaults'
 import { useCms } from '@/cms/CmsContext'
 import { useModalFocus } from '@/lib/useModalFocus'
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { useLocation } from 'react-router-dom'
 import { Check, Spinner } from '@/components/ui/StatusIcon'
 import {
   isNlMobile,
@@ -36,8 +37,12 @@ export function PromoSignupModal({ preview = false }: { preview?: boolean }) {
     preload.src = copy('popup.image')
   }, [])
 
+  const { pathname } = useLocation()
+  /** Never interrupt someone who is booking or reading the legal pages. */
+  const quietRoute = /^\/(booking|privacy|cookies)/.test(pathname)
+
   useEffect(() => {
-    if (preview || promoAlreadySeen()) return
+    if (preview || quietRoute || promoAlreadySeen()) return
     let opened = false
     const open = () => {
       if (opened || promoAlreadySeen()) return
@@ -54,7 +59,7 @@ export function PromoSignupModal({ preview = false }: { preview?: boolean }) {
       window.clearTimeout(id)
       window.removeEventListener('scroll', onScroll)
     }
-  }, [])
+  }, [preview, quietRoute])
 
   useEffect(() => {
     if (!open || content.site.promoSignupVisible === false) return
@@ -129,7 +134,7 @@ export function PromoSignupModal({ preview = false }: { preview?: boolean }) {
         aria-labelledby={titleId}
         className="relative z-[1] flex max-h-[min(92svh,880px)] w-full max-w-none flex-col overflow-hidden rounded-t-2xl border border-white/12 bg-[#141210] text-white shadow-[0_24px_80px_rgba(0,0,0,0.45)] max-sm:rounded-b-none sm:max-w-[44rem] sm:flex-row sm:rounded-[2rem]"
       >
-        <div className="relative h-[min(26svh,13.5rem)] shrink-0 overflow-hidden bg-black sm:h-auto sm:w-[46%]">
+        <div className="relative hidden shrink-0 overflow-hidden bg-black sm:block sm:h-auto sm:w-[46%]">
           <img
             src={copy('popup.image')}
             alt="10 jaar Tzjill, 2016–2026"

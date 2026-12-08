@@ -36,7 +36,7 @@ export function Treatments() {
             ) : null}
             {site.treatmentsTitle.trim() ? (
               <Reveal>
-                <h2 className="type-headline mt-5 whitespace-pre-line">
+                <h2 className="type-headline mt-5 sm:whitespace-pre-line">
                   {site.treatmentsTitle}
                 </h2>
               </Reveal>
@@ -64,7 +64,7 @@ export function Treatments() {
                           delay={0.08 + index * 0.08}
                           className="relative overflow-hidden radius-media bg-black"
                         >
-                          <div className="relative aspect-[3/4]">
+                          <div className="relative aspect-[4/3] sm:aspect-[3/4]">
                             <ResolvedImg
                               src={item.image}
                               alt=""

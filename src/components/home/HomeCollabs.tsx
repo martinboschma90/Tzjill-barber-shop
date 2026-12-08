@@ -30,7 +30,7 @@ function CollabCard({ item, index }: { item: ShopCollab; index: number }) {
             {item.year} · {item.name}
           </p>
           <h3 className="type-subhead mt-3">{item.name}</h3>
-          <p className="type-lead mt-2 line-clamp-1 text-white/55">{line}</p>
+          <p className="type-lead mt-2 line-clamp-2 text-white/55">{line}</p>
           <span className="type-ui mt-4 inline-flex items-center gap-2 text-white"><SiteText textKey="HomeCollabs.1" /><span aria-hidden className="motion-arrow">
               →
             </span>

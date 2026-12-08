@@ -299,7 +299,7 @@ export function createDefaultSiteContent(): SiteContent {
     fullName: defaultSite.fullName,
     tagline: defaultSite.tagline,
     homeHeroTitle: "A man’s\nworld.",
-    homeHeroSubtitle: 'Trendy haircuts. Hot towel straight razor.',
+    homeHeroSubtitle: 'Trendy haircuts · Hot towel shaves',
     openingHours: openingHours.map((row) => ({ ...row })),
     homeHeroVisible: true,
     homeHeroImageUrl: HERO_POSTER,

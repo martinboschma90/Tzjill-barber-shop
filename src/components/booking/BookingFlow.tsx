@@ -558,7 +558,7 @@ export function BookingFlow({ compact = false }: BookingFlowProps) {
           className={
             compact
               ? 'shrink-0 px-4 pb-1.5 pt-0.5 sm:px-5'
-              : 'sticky top-[6.25rem] z-20 bg-[#1c1b19] px-4 pb-3 pt-4 sm:top-[6.75rem] sm:px-8 sm:pt-8'
+              : 'sticky top-0 z-20 bg-[#1c1b19] px-4 pb-3 pt-4 sm:px-8 sm:pt-8'
           }
         >
           <div className="flex items-center justify-between gap-4">
