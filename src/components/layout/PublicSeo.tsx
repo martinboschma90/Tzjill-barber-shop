@@ -37,9 +37,9 @@ export function PublicSeo() {
   useEffect(() => {
     const origin = resolvePublicSiteUrl(site.publicSiteUrl)
     const canonical = `${origin}${pathname === '/' ? '/' : pathname}`
-    const description = site.metaDescription.trim()
     const titleBase = site.fullName.trim() || site.name.trim()
-    const page = pageSeo(pathname, origin, titleBase, description)
+    const page = pageSeo(pathname, origin, titleBase, site.metaDescription)
+    const description = page.description
     document.title = page.title
 
     upsertLink('canonical', canonical)

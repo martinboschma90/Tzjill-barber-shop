@@ -1,5 +1,6 @@
 import { SiteText } from '@/cms/SiteText'
 import { ResolvedImg } from '@/components/ui/ResolvedMedia'
+import { PageIntro } from '@/components/layout/PageIntro'
 import { AppShell } from '@/components/layout/AppShell'
 import { PageFrame } from '@/components/layout/PageFrame'
 import { MediaReveal } from '@/components/motion/MediaReveal'
@@ -25,20 +26,18 @@ export function ContactPage() {
   return (
     <AppShell navVariant="wordmark">
       <PageFrame>
-        <header className="mx-auto max-w-3xl text-center">
-          <p className="type-label inline-flex items-center justify-center gap-2 rounded-full bg-pill-on-dark-bg px-3.5 py-1.5 text-pill-on-dark-fg">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#2c241c]" aria-hidden /><SiteText textKey="ContactPage.1" /></p>
-          <h1 className="type-headline mt-6 text-white">
-            <SiteText textKey="ContactPage.2" />
-            <br />
-            <SiteText textKey="ContactPage.3" />
-          </h1>
-          {site.contactIntro.trim() ? (
-            <p className="type-lead mx-auto mt-5 max-w-lg text-white/55">
-              {site.contactIntro.trim()}
-            </p>
-          ) : null}
-        </header>
+        <PageIntro
+          introPlacement="below"
+          kicker={<SiteText textKey="ContactPage.1" />}
+          title={
+            <>
+              <SiteText textKey="ContactPage.2" />
+              <br />
+              <SiteText textKey="ContactPage.3" />
+            </>
+          }
+          intro={site.contactIntro.trim() || undefined}
+        />
 
         {heroSrc ? (
           <MediaReveal className="mt-10 overflow-hidden radius-media bg-black sm:mt-12">

@@ -4,6 +4,7 @@ import { listBtnClass } from '@/cms/editors/listBtn'
 import { AdminListCard } from '@/cms/editors/AdminListCard'
 import { TextInput } from '@/cms/fields'
 import { MediaUrlField } from '@/cms/media/MediaUrlField'
+import { loadAgendaStaff } from '@/lib/agendaStaff'
 
 function newTeamId() {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
@@ -16,6 +17,25 @@ export function TeamEditor() {
   const { content, setSite, setTeam } = useCms()
   const { site, team } = content
   const [openIndex, setOpenIndex] = useState<number | null>(0)
+  const [importState, setImportState] = useState('')
+  const importFromAgenda = async () => {
+    setImportState('Barbers ophalen…')
+    try {
+      const staff = await loadAgendaStaff()
+      if (!staff.length) {
+        setImportState('Geen barbers gevonden in de agenda.')
+        return
+      }
+      const kept = team.filter((member) => member.name.trim())
+      const known = new Set(kept.map((member) => member.name.trim().toLowerCase()))
+      const fresh = staff.filter((member) => !known.has(member.name.trim().toLowerCase()))
+      const added = fresh.length
+      setTeam(() => [...kept, ...fresh.map((member) => ({ ...member, id: newTeamId(), role: member.role || 'Barber' }))])
+      setImportState(added ? `${added} barber(s) toegevoegd. Vergeet niet te publiceren.` : 'Alle barbers uit de agenda staan er al in.')
+    } catch {
+      setImportState('De agenda is nu niet bereikbaar. Probeer het later opnieuw.')
+    }
+  }
 
   return (
     <div className="space-y-2">
@@ -102,6 +122,15 @@ export function TeamEditor() {
       >
         + Kapper
       </button>
+      <div className="mt-4 rounded-xl border border-neutral-200 bg-white px-4 py-3">
+        <p className="text-sm text-neutral-600">
+          Zonder namen hier toont de site de barbers live uit de agenda. Neem ze over, dan blijft het team zichtbaar als de agenda even plat ligt.
+        </p>
+        <button type="button" className={`${listBtnClass} mt-2`} onClick={() => void importFromAgenda()}>
+          Barbers uit agenda overnemen
+        </button>
+        {importState ? <p className="mt-2 text-[12px] text-neutral-500">{importState}</p> : null}
+      </div>
     </div>
   )
 }

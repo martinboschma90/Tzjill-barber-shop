@@ -1,6 +1,7 @@
 import { SiteText } from '@/cms/SiteText'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { PageIntro } from '@/components/layout/PageIntro'
 import { AppShell } from '@/components/layout/AppShell'
 import { PageFrame } from '@/components/layout/PageFrame'
 import { TeamSection } from '@/components/about/TeamSection'
@@ -18,7 +19,7 @@ import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from '@/data/site'
 import { useAgendaStaff } from '@/lib/useAgendaStaff'
 import type { SiteContent } from '@/cms/content'
 
-const STAT_INDICES = [1, 2] as const
+const STAT_INDICES = [1, 2, 3, 4] as const
 const MISSION_INDICES = [1, 2, 3, 4] as const
 
 function aboutStats(site: SiteContent) {
@@ -118,17 +119,12 @@ export function AboutPage() {
   return (
     <AppShell navVariant="wordmark">
       <PageFrame>
-        <div className="mx-auto max-w-3xl text-center">
-          <SectionKicker>
-            <SiteText textKey="AboutPage.1" />
-          </SectionKicker>
-          {site.aboutTitle.trim() ? (
-            <h1 className="type-headline mt-6 text-white">{site.aboutTitle}</h1>
-          ) : null}
-          {intro ? (
-            <p className="type-lead mx-auto mt-5 max-w-lg text-white/55">{intro}</p>
-          ) : null}
-        </div>
+        <PageIntro
+          introPlacement="below"
+          kicker={<SiteText textKey="AboutPage.1" />}
+          title={site.aboutTitle.trim()}
+          intro={intro || undefined}
+        />
 
         <AboutHeroVideo />
 

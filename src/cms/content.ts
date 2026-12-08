@@ -14,6 +14,7 @@ import { openingHours, productsEnabled, site as defaultSite } from '@/data/site'
 import { defaultNavLinks } from '@/lib/siteNav'
 import { DEFAULT_WHATSAPP_NUMBER } from '@/data/whatsapp'
 import type { TeamMember } from '@/types/team'
+import { HOME_DESCRIPTION } from '@/lib/seo'
 
 
 export type ShopMenuItem = {
@@ -337,8 +338,7 @@ export function createDefaultSiteContent(): SiteContent {
     faqVisible: true,
     faqCategories: createDefaultFaqCategories(),
     publicSiteUrl: FALLBACK_PUBLIC_SITE_URL,
-    metaDescription:
-      'Tzjill Barber & Lounge in Leeuwarden. Trendy haircuts and hot towel straight razor shaves.',
+    metaDescription: HOME_DESCRIPTION,
     searchIndexing: false,
     shopMenu: cloneShopMenu(),
     lookbookImages: cloneLookbook(),

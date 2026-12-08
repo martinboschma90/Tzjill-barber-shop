@@ -1,6 +1,19 @@
 export const PUBLIC_ROUTES = ['/', '/prijzen', '/lookbook', '/collabs', '/team', '/over-ons', '/contact', '/booking', '/faq', '/privacy', '/cookies'] as const
 const LABELS: Record<string, string> = { '/prijzen': 'Prijzen', '/lookbook': 'Lookbook', '/collabs': 'Collabs', '/team': 'Team', '/over-ons': 'Over ons', '/contact': 'Contact', '/booking': 'Afspraak maken', '/faq': 'Veelgestelde vragen', '/privacy': 'Privacy', '/cookies': 'Cookies' }
-export function pageSeo(pathname: string, origin: string, name = 'Tzjill Barber & Lounge', description = 'Tzjill Barber & Lounge in Leeuwarden. Knippen, baard en hot towel straight razor shaves.') {
+export const HOME_DESCRIPTION = 'Barbershop in hartje Leeuwarden aan de Voorstreek. Knippen, fades, baard trimmen en hot towel shaves. Boek online je afspraak bij Tzjill Barber & Lounge.'
+/** Eigen zoekresultaat-tekst per pagina. De homepage gebruikt de tekst uit het CMS. */
+const DESCRIPTIONS: Record<string, string> = {
+  '/prijzen': 'Prijzen van Tzjill Barber & Lounge in Leeuwarden: knippen vanaf €30, baard trimmen, scheren en kinderknipbeurten. Vaste tarieven, je betaalt aan de stoel.',
+  '/lookbook': 'Fades, klassieke coupes en baardwerk uit de stoel bij Tzjill Barber & Lounge, Voorstreek 18 in Leeuwarden.',
+  '/collabs': 'Guest barbers, merken en samenwerkingen van Tzjill Barber & Lounge in Leeuwarden.',
+  '/team': 'Maak kennis met de barbers van Tzjill Barber & Lounge in Leeuwarden en boek bij je eigen kapper.',
+  '/over-ons': 'Sinds 2016 de barbershop van Leeuwarden. Tzjill Barber & Lounge: maatwerk in knippen, baard en scheren aan de Voorstreek.',
+  '/contact': 'Tzjill Barber & Lounge, Voorstreek 18, 8911 JP Leeuwarden. Openingstijden, telefoon 058 844 7025 en route.',
+  '/booking': 'Boek online een afspraak bij Tzjill Barber & Lounge in Leeuwarden. Kies je behandeling, barber, dag en tijd.',
+  '/faq': 'Veelgestelde vragen over afspraken, annuleren, te laat komen en kinderen knippen bij Tzjill Barber & Lounge.',
+}
+export function pageSeo(pathname: string, origin: string, name = 'Tzjill Barber & Lounge', homeDescription = HOME_DESCRIPTION) {
+  const description = DESCRIPTIONS[pathname] ?? (homeDescription.trim() || HOME_DESCRIPTION)
   return { title: LABELS[pathname] ? `${LABELS[pathname]} | ${name}` : name, description, canonical: `${origin}${pathname === '/' ? '/' : pathname}`, image: `${origin}/brand/hero-poster.webp` }
 }
 export function escapeHtml(value: string) { return value.replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!) }

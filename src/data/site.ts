@@ -39,7 +39,7 @@ export const site = {
     addressLines: ['Voorstreek 18', '8911 JP Leeuwarden'],
   },
   about: [
-    'Specialized in trendy haircuts and hot towel straight razor shaves.',
+    'Barbershop aan de Voorstreek in Leeuwarden, sinds 2016.',
     'Elke coupe is maatwerk: knippen, scheren en baard — traditioneel barbierwerk, met de technieken van nu. Tag ons met #tzjill.',
     '',
   ],

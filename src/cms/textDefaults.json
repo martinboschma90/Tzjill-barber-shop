@@ -169,11 +169,11 @@
   },
   "LookbookPage.1": {
     "group": "LookbookPage",
-    "text": "Behind"
+    "text": "Vers uit"
   },
   "LookbookPage.2": {
     "group": "LookbookPage",
-    "text": "the chair"
+    "text": "de stoel"
   },
   "LookbookPage.intro": {
     "group": "LookbookPage",
@@ -245,7 +245,7 @@
   },
   "TeamPage.3": {
     "group": "TeamPage",
-    "text": "De kapperslijst is nu niet bereikbaar."
+    "text": "Het team laadt even niet. Maak gewoon een afspraak of bel 058 844 7025."
   },
   "TeamPage.4": {
     "group": "TeamPage",
@@ -401,11 +401,11 @@
   },
   "AboutStats.1.n": {
     "group": "AboutStats",
-    "text": "3"
+    "text": "10"
   },
   "AboutStats.1.label": {
     "group": "AboutStats",
-    "text": "Specialismen"
+    "text": "Jaar Tzjill"
   },
   "AboutStats.2.n": {
     "group": "AboutStats",
@@ -417,11 +417,11 @@
   },
   "AboutStats.3.n": {
     "group": "AboutStats",
-    "text": "11"
+    "text": "20:00"
   },
   "AboutStats.3.label": {
     "group": "AboutStats",
-    "text": "Kids t/m"
+    "text": "Do–za open tot"
   },
   "AboutStats.4.n": {
     "group": "AboutStats",

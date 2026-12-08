@@ -1,18 +1,9 @@
 import { SiteText } from '@/cms/SiteText'
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Reveal } from '@/components/motion/Reveal'
 import { useCms } from '@/cms/CmsContext'
-import type { FaqCategory } from '@/cms/content'
-
-function visibleCategories(categories: FaqCategory[]): FaqCategory[] {
-  return categories
-    .filter((category) => category.visible)
-    .map((category) => ({
-      ...category,
-      items: category.items.filter((item) => item.visible && item.question.trim()),
-    }))
-    .filter((category) => category.items.length > 0)
-}
+import { FaqList } from '@/components/faq/FaqList'
+import { visibleCategories } from '@/components/faq/visibleFaq'
 
 export function HomeFaq() {
   const { content } = useCms()
@@ -24,7 +15,6 @@ export function HomeFaq() {
     () => categories.flatMap((category) => category.items),
     [categories],
   )
-  const [open, setOpen] = useState<string | null>(null)
 
   if (!items.length) return null
 
@@ -48,66 +38,7 @@ export function HomeFaq() {
             </p>
         </div>
 
-        <ul className="mx-auto mt-10 max-w-2xl space-y-3">
-          {items.map((item) => {
-            const isOpen = open === item.id
-            return (
-              <li
-                key={item.id}
-                {...(isOpen ? { 'data-faq-open': '' } : {})}
-                className={`group overflow-hidden rounded-[1.25rem] border transition-colors duration-300 sm:rounded-[1.5rem] ${
-                  isOpen
-                    ? 'border-white bg-white'
-                    : 'border-white/12 bg-white/[0.03] hover:border-white hover:bg-white'
-                }`}
-              >
-                <button
-                  type="button"
-                  aria-expanded={isOpen}
-                  onClick={() => setOpen(isOpen ? null : item.id)}
-                  className="flex w-full items-center justify-between gap-6 px-6 py-5 text-left sm:px-7 sm:py-6"
-                >
-                  <span
-                    className={`type-lead ${
-                      isOpen
-                        ? 'text-[#2c241c]'
-                        : 'text-white group-hover:text-[#2c241c]'
-                    }`}
-                  >
-                    {item.question}
-                  </span>
-                  <span
-                    aria-hidden
-                    className={`type-ui shrink-0 transition-transform duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
-                      isOpen ? 'rotate-45 text-[#2c241c]/70' : 'text-white/65 group-hover:text-[#2c241c]/70'
-                    }`}
-                  >
-                    +
-                  </span>
-                </button>
-                {item.answer.trim() ? (
-                  <div
-                    className={`grid transition-[grid-template-rows] duration-300 ease-out ${
-                      isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
-                    }`}
-                  >
-                    <div className="overflow-hidden">
-                      <p
-                        className={`type-lead px-6 pb-8 pr-8 sm:px-7 sm:pb-6 ${
-                          isOpen
-                            ? 'text-[#2c241c]/80'
-                            : 'text-white/70 group-hover:text-[#2c241c]/80'
-                        }`}
-                      >
-                        {item.answer}
-                      </p>
-                    </div>
-                  </div>
-                ) : null}
-              </li>
-            )
-          })}
-        </ul>
+        <FaqList items={items} className="mx-auto mt-10 max-w-2xl" />
       </div>
     </section>
   )

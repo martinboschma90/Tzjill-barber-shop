@@ -82,10 +82,10 @@ export function SettingsEditor() {
           onChange={(tagline) => setSite((current) => ({ ...current, tagline }))}
         />
         <TextArea
-          label="Meta beschrijving"
+          label="Meta beschrijving (homepage)"
           value={site.metaDescription}
           rows={3}
-          hint={`${(site.metaDescription || '').trim().length} tekens · mik op 70–170. Dit is de tekst in Google.`}
+          hint={`${(site.metaDescription || '').trim().length} tekens · mik op 70–170. Dit is de tekst onder de homepage in Google; de andere pagina’s hebben een eigen tekst.`}
           onChange={(metaDescription) =>
             setSite((current) => ({ ...current, metaDescription }))
           }
