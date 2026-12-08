@@ -72,7 +72,7 @@ export function Navbar({
         }`}
       >
         <div
-          className={`relative mx-auto flex h-[5.25rem] max-w-[1600px] items-center justify-between gap-4 px-5 sm:h-[5.5rem] sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:justify-normal ${ink} pt-[max(0.75rem,env(safe-area-inset-top,0px))] sm:pt-[max(1rem,env(safe-area-inset-top,0px))]`}
+          className={`relative mx-auto flex h-[calc(5.25rem+max(0.75rem,env(safe-area-inset-top,0px)))] max-w-[1600px] items-center justify-between gap-4 px-5 sm:h-[calc(5.5rem+max(1rem,env(safe-area-inset-top,0px)))] sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:justify-normal ${ink} pt-[max(0.75rem,env(safe-area-inset-top,0px))] sm:pt-[max(1rem,env(safe-area-inset-top,0px))]`}
         >
           <nav
             className="pointer-events-auto hidden items-center justify-end gap-5 pe-1 lg:flex xl:gap-8"
